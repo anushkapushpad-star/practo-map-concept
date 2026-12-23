@@ -56,7 +56,7 @@ body.web .tick { accent-color: var(--blue); }
 .patients { color: var(--text-muted); font-size: 12px; }
 /* Address tabs for a doctor with several clinics */
 .addresses { display: flex; gap: 8px; margin-top: 8px; overflow-x: auto; }
-.address { flex: none; height: 36px; padding: 0 12px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--text-muted); font-size: 14px; cursor: pointer; }
+.address { flex: none; height: 36px; padding: 0 12px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--text-muted); font-size: 12px; cursor: pointer; }
 .address[aria-selected="true"] { border-bottom-color: var(--marker); color: var(--marker); }
 .muted { color: var(--text-muted); font-size: 12px; }
 .place-block { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }

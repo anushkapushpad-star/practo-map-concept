@@ -34,6 +34,7 @@ function findDoctors(doctors, clinics, you, speciality, filters) {
     if (doctor.speciality !== speciality) continue;
     if (doctor.experience < filters.experience || doctor.stories < filters.stories) continue;
     if (filters.gender !== 'any' && doctor.gender !== filters.gender) continue;
+    // Clinics outside the filters are left out altogether.
     const places = doctor.practices.map(p => {
       const clinic = byId.get(p.clinic);
       const trip = estimateTrip(you, clinic);
@@ -43,17 +44,18 @@ function findDoctors(doctors, clinics, you, speciality, filters) {
         && (!filters.eta || trip.minutes < filters.eta)
         && (!filters.distance || trip.km < filters.distance)
         && FEES[filters.fee](p.fee);
-      const later = !match || (!window && (!slot || slot.offset > 0));
-      return { clinic, fee: p.fee, slot, trip, match, later };
-    });
-    const matching = places.filter(p => p.match);
-    if (!matching.some(p => p.trip.km <= NEARBY_KM)) continue;
+      const open = !!slot && (!!window || slot.offset === 0);   // free today, or in the chosen time
+      return { clinic, fee: p.fee, slot, trip, match, open };
+    }).filter(p => p.match);
+    if (!places.some(p => p.trip.km <= NEARBY_KM)) continue;
+    // Grey marker: the doctor is free today, but at another clinic.
+    for (const place of places) place.later = !place.open && places.some(p => p.open);
     found.push({
       ...doctor,
       places,
-      soonest: Math.min(...matching.map(p => p.slot ? p.slot.order : Infinity)),
-      nearest: Math.min(...matching.map(p => p.trip.km)),
-      cheapest: Math.min(...matching.map(p => p.fee))
+      soonest: Math.min(...places.map(p => p.slot ? p.slot.order : Infinity)),
+      nearest: Math.min(...places.map(p => p.trip.km)),
+      cheapest: Math.min(...places.map(p => p.fee))
     });
   }
   const order = {
@@ -75,7 +77,7 @@ function showPeek(marker, doctor, place) {
   const text = element('div');
   text.append(
     element('div', 'name', doctor.name),
-    element('div', place.later ? 'next' : 'next today', slot ? `Next: ${slot.day}, ${slot.time}` : 'No slots this week'),
+    element('div', place.open ? 'next today' : 'next', slot ? `Next: ${slot.day}, ${slot.time}` : 'No slots this week'),
     element('div', 'clinic', clinic.name),
     element('div', 'muted', `${clinic.area} \u00b7 ${trip.km.toFixed(1)} km`)
   );
@@ -127,9 +129,8 @@ function cardFor(doctor, onSelect, onTick) {
       element('div', 'clinic', place.clinic.name),
       element('div', 'muted', `${place.clinic.area} · ${place.trip.km.toFixed(1)} km · about ${place.trip.minutes} min`),
       element('div', 'fee', `₹${place.fee} Consultation fee at clinic`),
-      element('div', place.later ? 'next' : 'next today', slot ? `Next available: ${slot.day}, ${slot.time}` : 'No slots this week')
+      element('div', place.open ? 'next today' : 'next', slot ? `Next available: ${slot.day}, ${slot.time}` : 'No slots this week')
     );
-    if (!place.match) block.append(element('div', 'muted', 'This clinic is outside your filters'));
     [...tabs.children].forEach((tab, i) => tab.setAttribute('aria-selected', String(i === index)));
   }
 
@@ -147,7 +148,7 @@ function cardFor(doctor, onSelect, onTick) {
     });
     card.append(tabs);
   }
-  showPlace(Math.max(0, doctor.places.findIndex(p => p.match)));
+  showPlace(0);
   card.showClinic = id => showPlace(doctor.places.findIndex(p => p.clinic.id === id));
   card.append(block);
 
@@ -156,7 +157,7 @@ function cardFor(doctor, onSelect, onTick) {
   percent.innerHTML = THUMB;
   percent.append(`${doctor.recommend}%`);
   score.append(percent, element('span', 'patients', `(${doctor.stories} patients)`));
-  card.append(score);
+  who.append(score);        // under the speciality line
 
   const actions = element('div', 'card-actions');
   const profile = element('button', 'btn secondary', 'View profile');
@@ -512,7 +513,7 @@ async function start() {
     dropRoute();
     fitNearby();
   });
-  setUpLocation(place => {
+  setUpLocation([[$('place'), $('places')]], place => {
     you = place;
     youDot.title = place.name;
     youMarker.setLngLat([place.lng, place.lat]);

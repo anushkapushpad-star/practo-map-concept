@@ -104,7 +104,8 @@ function createFilters(onChange) {
     });
     const count = CATEGORIES.filter(([key]) => isSet(key, filters)).length;
     quick.push(chip(count ? `All filters (${count})` : 'All filters', count > 0, openSheet));
-    quick[quick.length - 1].classList.add('plain');
+    quick[quick.length - 1].classList.add('plain', 'with-icon');
+    quick[quick.length - 1].insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg>');
     if (Object.keys(NO_FILTERS).some(key => isSet(key, filters))) {
       quick.push(chip(isPhone() ? 'Clear all' : 'Reset Filters', false, () => {
         closeMenu();

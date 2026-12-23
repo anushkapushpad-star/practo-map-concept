@@ -1,4 +1,4 @@
-// The editable location box: use my location, pick a popular area, or type one.
+// The editable location boxes: use my location, pick a popular area, or type one.
 // The list is built in, so nothing typed here is sent anywhere.
 const POPULAR = [
   ['Indiranagar', 12.9784, 77.6408], ['Koramangala', 12.9352, 77.6245], ['HSR Layout', 12.9116, 77.6474],
@@ -13,27 +13,70 @@ const AREAS = [...POPULAR,
 
 const insideBangalore = (lat, lng) => lat > 12.83 && lat < 13.15 && lng > 77.45 && lng < 77.80;
 
-function setUpLocation(onChange, say) {
-  const input = $('place');
-  const list = $('places');
+// A text box with a list of suggestions under it.
+// suggest(typed) gives the rows: { label, className, pick } or { heading }. Enter takes the first match.
+function setUpPicker(input, list, suggest) {
   let current = input.value;
-  let first = null;           // what Enter picks
+  let first = null;
 
   function close() {
     list.hidden = true;
     input.setAttribute('aria-expanded', 'false');
   }
 
-  function choose(name, lat, lng) {
-    current = input.value = name;
+  function open(typed) {
+    const query = typed.trim().toLowerCase();
+    const rows = suggest(query);
+    first = rows.find(row => row.pick && !row.notFirst) || null;
+    list.replaceChildren(...rows.map(row => {
+      if (row.heading) return element('li', 'heading', row.heading);
+      const item = element('li');
+      const button = element('button', row.className, row.label);
+      button.type = 'button';
+      button.addEventListener('click', () => take(row));
+      item.append(button);
+      return item;
+    }));
+    list.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+  }
+
+  function take(row) {
+    input.value = current;
     close();
     input.blur();
+    row.pick();
+  }
+
+  input.addEventListener('focus', () => { input.select(); open(''); });
+  input.addEventListener('click', () => { if (list.hidden) open(''); });
+  input.addEventListener('input', () => open(input.value));
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && first) take(first);
+    if (event.key === 'Escape') { input.value = current; close(); input.blur(); }
+  });
+  // Leave the box as it was if nothing was picked.
+  input.parentElement.addEventListener('focusout', event => {
+    if (input.parentElement.contains(event.relatedTarget)) return;
+    input.value = current;
+    close();
+  });
+  // Keep the box focused while an option is being clicked.
+  list.addEventListener('pointerdown', event => event.preventDefault());
+
+  return { set(text) { current = input.value = text; } };
+}
+
+// boxes: [input, list] pairs that always show the same place (home screen and results screen).
+function setUpLocation(boxes, onChange, say) {
+  const pickers = boxes.map(([input, list]) => setUpPicker(input, list, suggest));
+
+  function choose(name, lat, lng) {
+    for (const picker of pickers) picker.set(name);
     onChange({ name, lat, lng });
   }
 
   function useMine() {
-    close();
-    input.blur();
     const fallBack = why => {
       say(`${why} Showing Indiranagar instead.`, 5);
       choose(...AREAS[0]);
@@ -48,41 +91,13 @@ function setUpLocation(onChange, say) {
       { timeout: 10000 });
   }
 
-  function option(label, className, action) {
-    const item = element('li');
-    const button = element('button', className, label);
-    button.type = 'button';
-    button.addEventListener('click', action);
-    item.append(button);
-    return item;
-  }
-
-  function open(typed) {
-    const query = typed.trim().toLowerCase();
+  function suggest(query) {
     const matches = query ? AREAS.filter(([name]) => name.toLowerCase().includes(query)) : POPULAR;
-    first = matches[0] ? () => choose(...matches[0]) : null;
-    const items = [option('◎ Use my location', 'mine', useMine)];
-    items.push(element('li', 'heading', query ? 'Matching areas' : 'Popular in Bangalore'));
-    items.push(...matches.map(area => option(area[0], '', () => choose(...area))));
-    if (!matches.length) items.push(element('li', 'heading', 'No area by that name'));
-    list.replaceChildren(...items);
-    list.hidden = false;
-    input.setAttribute('aria-expanded', 'true');
+    return [
+      { label: '◎ Use my location', className: 'mine', pick: useMine, notFirst: true },
+      { heading: query ? 'Matching areas' : 'Popular in Bangalore' },
+      ...matches.map(area => ({ label: area[0], pick: () => choose(...area) })),
+      ...(matches.length ? [] : [{ heading: 'No area by that name' }])
+    ];
   }
-
-  input.addEventListener('focus', () => { input.select(); open(''); });
-  input.addEventListener('click', () => { if (list.hidden) open(''); });
-  input.addEventListener('input', () => open(input.value));
-  input.addEventListener('keydown', event => {
-    if (event.key === 'Enter' && first) first();
-    if (event.key === 'Escape') { input.value = current; close(); input.blur(); }
-  });
-  // Leave the box as it was if nothing was picked.
-  input.parentElement.addEventListener('focusout', event => {
-    if (input.parentElement.contains(event.relatedTarget)) return;
-    input.value = current;
-    close();
-  });
-  // Keep the box focused while an option is being clicked.
-  list.addEventListener('pointerdown', event => event.preventDefault());
 }

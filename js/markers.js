@@ -22,7 +22,7 @@ function markerSvg(wide, recommend, slot) {
     + `${panel}</svg>`;
 }
 
-// "later" greys the marker: not today, or outside the chosen filters.
+// "later" greys the marker: the doctor is free today, but at another clinic.
 function markerButton(clinic, doctor, slot, later) {
   const button = document.createElement('button');
   button.type = 'button';

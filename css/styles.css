@@ -1,0 +1,236 @@
+/* Design system v1.0 */
+:root {
+  --navy: #28328c; --navy-light: #434ea2; --navy-tint: #eef0ff; --blue-tint: #e8faff; --blue: #199fd9; --green: #00a500; --marker: #2d218e;
+  --text: #414146; --text-muted: #787887; --surface: #fff; --border: #f0f0f5; --border-strong: #dcdcdc; --outline: #e6e6ec; --note: #fff8e6;
+  --radius-md: 12px; --radius-lg: 16px; --radius-pill: 999px;
+  --shadow-pin: 0 4px 8px rgba(0, 0, 0, .18);
+  --shadow-card: 0 1px 2px 1px rgba(109, 109, 109, .14);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { height: 100dvh; font: 14px/20px Lato, system-ui, sans-serif; color: var(--text); }
+button, select { font-family: Lato, system-ui, sans-serif; }
+
+/* Mobile layout: header, map, pull-up list */
+.app { position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden; background: var(--surface); }
+header { position: relative; z-index: 420; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px 16px; border-bottom: 1px solid var(--border); }
+.logo { height: 40px; width: 96px; object-fit: cover; }
+.search { display: flex; align-items: center; gap: 8px; width: 100%; }
+.where { position: relative; flex: 1; min-width: 0; }
+.where input { width: 100%; height: 34px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); color: var(--text); font: 700 14px Lato, system-ui, sans-serif; }
+.where input:focus { outline: 2px solid var(--navy); border-color: transparent; }
+.places { position: absolute; top: 40px; left: 0; width: 240px; max-height: 320px; overflow-y: auto; margin: 0; padding: 4px 0; list-style: none; background: var(--surface); border-radius: var(--radius-md); box-shadow: 0 8px 24px rgba(0, 0, 0, .2); }
+.places[hidden] { display: none; }
+.places button { width: 100%; min-height: 36px; padding: 0 16px; border: 0; background: none; color: var(--text); font-size: 14px; text-align: left; cursor: pointer; }
+.places button:hover, .places button:focus-visible { background: var(--navy-tint); }
+.places .mine { color: var(--navy); font-weight: 700; }
+.places .heading { padding: 8px 16px 2px; color: var(--text-muted); font-size: 12px; }
+select { height: 34px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); font-size: 14px; }
+main { position: relative; flex: 1; min-height: 0; }
+#map { position: absolute; inset: 0; }
+
+.panel { --sheet: 150px; position: absolute; z-index: 350; left: 0; right: 0; bottom: 0; height: var(--sheet); display: flex; flex-direction: column; background: var(--surface); border-radius: var(--radius-lg) var(--radius-lg) 0 0; box-shadow: 0 -4px 16px rgba(0, 0, 0, .14); }
+.handle { flex: none; height: 24px; border: 0; background: none; cursor: grab; touch-action: none; }
+.handle::after { content: ""; display: block; width: 40px; height: 4px; margin: 0 auto; border-radius: 2px; background: var(--border-strong); }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 16px 8px; }
+.panel-head .compare { flex: none; height: 34px; padding: 0 16px; }
+.compare:disabled { opacity: .5; cursor: default; }
+/* Compare mode: a checkbox on every card */
+.tick { display: none; flex: none; align-self: flex-start; width: 22px; height: 22px; margin: 0 0 0 auto; accent-color: var(--navy); cursor: pointer; }
+body.web .tick { accent-color: var(--blue); }
+.list.comparing .tick { display: block; }
+.panel-head h1 { margin: 0; font-size: 20px; }
+.list { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 16px; }
+
+/* Doctor card */
+.card { margin-bottom: 12px; padding: 12px; border: 1px solid var(--outline); border-radius: var(--radius-lg); background: var(--surface); cursor: pointer; }
+.card.selected { border-color: var(--navy); background: var(--navy-tint); box-shadow: 0 0 0 1px var(--navy); }
+.card-head { display: flex; gap: 12px; align-items: center; }
+.avatar { flex: none; width: 58px; height: 58px; font-size: 17px; border-radius: 50%; display: grid; place-items: center; background: var(--navy-tint); color: var(--navy); font-weight: 700; }
+.card.selected .avatar { background: var(--surface); }
+.name { padding: 0; border: 0; background: none; color: var(--navy); font-size: 16px; font-weight: 700; cursor: pointer; }
+/* Recommendation and number of patients, as on Practo's doctor page */
+.score-row { display: flex; align-items: center; gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border-strong); }
+.percent { display: inline-flex; align-items: center; gap: 6px; color: var(--green); font-size: 16px; font-weight: 700; }
+.percent svg { width: 17px; height: 17px; fill: currentColor; }
+.patients { color: var(--text-muted); }
+/* Address tabs for a doctor with several clinics */
+.addresses { display: flex; gap: 8px; margin-top: 8px; overflow-x: auto; }
+.address { flex: none; height: 36px; padding: 0 12px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--text-muted); font-size: 14px; cursor: pointer; }
+.address[aria-selected="true"] { border-bottom-color: var(--marker); color: var(--marker); }
+.muted { color: var(--text-muted); font-size: 12px; }
+.place-block { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+.clinic, .fee { font-weight: 700; }
+.fee { font-weight: 400; }
+.next { color: var(--text-muted); font-weight: 700; }
+.next.today { color: var(--green); }
+.card-actions { display: flex; gap: 8px; margin-top: 12px; }
+.btn { flex: 1; height: 40px; border: 0; border-radius: var(--radius-md); background: var(--navy); color: var(--surface); font-size: 14px; font-weight: 700; cursor: pointer; }
+.btn.secondary { background: var(--navy-tint); color: var(--navy); }
+.card.selected .btn.secondary { background: var(--surface); }
+
+/* Mobile / Web switch, top right of the window */
+.view-switch { position: fixed; top: 12px; right: 12px; z-index: 400; display: flex; padding: 2px; gap: 2px; background: var(--surface); border-radius: var(--radius-pill); box-shadow: var(--shadow-pin); }
+.view-switch button { height: 28px; padding: 0 12px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; }
+.view-switch button[aria-pressed="true"] { background: var(--navy); color: var(--surface); }
+
+/* Web layout: list on the left, map on the right */
+body.web .app { display: grid; grid-template-columns: 420px 1fr; grid-template-rows: auto minmax(0, 1fr); }
+body.web header { grid-area: 1 / 1; border-right: 1px solid var(--border); }
+body.web .panel { position: static; height: auto; min-height: 0; grid-area: 2 / 1; border-radius: 0; box-shadow: none; border-right: 1px solid var(--border); padding-top: 12px; }
+body.web .handle { display: none; }
+body.web main { grid-area: 1 / 2 / 3 / 3; }
+
+/* Folding the left panel away */
+.collapse { display: none; }
+body.web .collapse { position: absolute; z-index: 290; left: 0; top: 50%; display: grid; place-items: center; width: 26px; height: 56px; margin-top: -28px; padding: 0; border: 0; border-radius: 0 8px 8px 0; background: var(--surface); box-shadow: 2px 1px 4px rgba(0, 0, 0, .2); cursor: pointer; }
+.collapse svg { width: 20px; height: 20px; fill: none; stroke: var(--text); stroke-width: 2.5; }
+.collapsed .collapse svg { transform: rotate(180deg); }
+body.web .app.collapsed { grid-template-columns: 0 1fr; }
+body.web .collapsed header, body.web .collapsed .panel { display: none; }
+
+/* On a wide screen the mobile view sits in a phone frame */
+@media (min-width: 600px) {
+  body.phone { display: flex; align-items: center; justify-content: center; background: #edf0f2; }
+  body.phone .app { width: 390px; height: min(844px, calc(100% - 24px)); border-radius: 24px; box-shadow: 0 8px 32px rgba(0, 0, 0, .18); }
+}
+/* A real phone needs no switch */
+@media (max-width: 599px) { .view-switch { display: none; } }
+
+.message { position: absolute; z-index: 360; top: 104px; left: 16px; right: 64px; margin: 0; padding: 16px; background: var(--note); border-radius: var(--radius-md); }
+.you { width: 18px; height: 18px; border-radius: 50%; background: var(--blue); border: 3px solid var(--surface); box-shadow: 0 0 0 8px rgba(25, 159, 217, .25); }
+.locate-row { display: flex; align-items: center; gap: 8px; }
+.all-locations { flex: none; height: 32px; padding: 0 14px; box-shadow: var(--shadow-pin); }
+.all-locations[hidden] { display: none; }
+.locate { font-size: 18px; color: var(--navy); }
+
+/* Thumbs-up markers. Only the drawn shape is clickable, not the empty box around it. */
+.mk { padding: 0; border: 0; background: none; line-height: 0; pointer-events: none; cursor: pointer; z-index: 100; }
+/* The shadow filters (in index.html) draw only outside the shape, so the frosted part stays clear */
+.mk svg { display: block; position: relative; overflow: visible; transform-origin: 25px 70px; filter: url(#pin-shadow); }
+.mk svg * { pointer-events: auto; }
+.mk-glass { display: block; position: absolute; left: 0; top: 0; height: 79px; transform-origin: 25px 70px; -webkit-backdrop-filter: blur(5px) saturate(1.8); backdrop-filter: blur(5px) saturate(1.8); }
+.mk .mk-wide, #map.zoomed-in .mk .mk-small { display: none; }
+#map.zoomed-in .mk .mk-wide { display: block; }
+.mk-base { fill: rgba(255, 255, 255, .45); stroke: rgba(255, 255, 255, .95); stroke-width: 1.5; }
+.mk-thumb { fill: var(--marker); stroke: var(--surface); stroke-width: 1; }
+.mk text { font-family: Lato, system-ui, sans-serif; }
+.mk-score { fill: var(--surface); font-size: 18px; }
+.mk-label { fill: var(--marker); font-size: 9px; }
+.mk-time { fill: var(--marker); font-size: 18px; font-weight: 700; }
+.mk-time.long { font-size: 13px; }
+.mk.later .mk-thumb { fill: #787887; }
+.mk.later .mk-label, .mk.later .mk-time { fill: #787887; }
+.mk.selected { z-index: 200; }
+.mk.selected svg, .mk.selected .mk-glass { transform: scale(1.18); }
+.mk.selected svg, .mk.hovered svg { filter: url(#pin-glow); }
+.mk.hovered { z-index: 210; }
+.mk.hovered:not(.selected) svg, .mk.hovered:not(.selected) .mk-glass { transform: scale(1.1); }
+.mk:focus-visible svg { filter: drop-shadow(0 0 3px var(--blue)); }
+
+/* Cluster: several clinics close together */
+.cluster { width: 36px; height: 36px; padding: 0; border: 3px solid var(--surface); border-radius: 50%; background: var(--navy); color: var(--surface); font-size: 14px; font-weight: 700; box-shadow: var(--shadow-pin); cursor: pointer; z-index: 150; }
+
+.cluster.hovered { box-shadow: 0 0 0 5px rgba(25, 159, 217, .5), var(--shadow-pin); z-index: 210; }
+
+/* Small doctor card shown while the mouse is on a marker */
+.peek { position: absolute; z-index: 280; left: 0; top: 0; display: flex; align-items: center; gap: 12px; width: 270px; padding: 12px; border: 1px solid var(--outline); border-radius: var(--radius-md); background: var(--surface); box-shadow: 0 8px 24px rgba(0, 0, 0, .2); pointer-events: none; }
+.peek[hidden] { display: none; }
+body.web .peek { border-radius: 4px; }
+.peek > div:last-child { min-width: 0; }
+.peek .name { cursor: inherit; }
+body.web .peek .name { font-size: 16px; }
+
+/* Quick filters, over the top of the map */
+.filters { position: absolute; z-index: 300; top: 0; left: 0; right: 0; display: flex; gap: 8px; padding: 8px; overflow-x: auto; scrollbar-width: none; }
+.chip { flex: none; height: 34px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); font-size: 14px; box-shadow: var(--shadow-card); cursor: pointer; }
+.chip.active { background: #030712; border-color: #030712; color: var(--surface); }
+.menu { position: absolute; z-index: 320; top: 48px; width: 280px; max-width: calc(100% - 16px); padding: 12px; background: var(--surface); border-radius: var(--radius-md); box-shadow: 0 8px 24px rgba(0, 0, 0, .2); }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill { min-height: 34px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); font-size: 13px; cursor: pointer; }
+.pill[aria-pressed="true"] { background: #030712; border-color: #030712; color: var(--surface); }
+.sub { margin: 12px 0 8px; font-weight: 700; }
+body.phone .web-only { display: none; }
+
+/* Web follows Practo's website, not the app: navy filter bar, blue buttons, square 4px corners */
+body.web .filters { align-items: center; gap: 16px; height: 58px; padding: 0 180px 0 16px; background: var(--navy); }
+body.web .chip { height: 34px; padding: 0 12px; border: 0; border-radius: 4px; background: var(--navy-light); color: var(--surface); box-shadow: none; }
+body.web .chip[data-key] { min-width: 124px; text-align: left; }
+body.web .chip.active { background: var(--surface); color: var(--navy); font-weight: 700; }
+body.web .chip.plain { padding: 0; background: none; font-weight: 400; color: var(--surface); }
+body.web .chip.plain.active { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+body.web .chip.reset { color: var(--blue); font-weight: 700; }
+body.web .menu { top: 52px; border-radius: 4px; }
+body.web .pill, body.web .where input, body.web select, body.web .places, body.web .route-card { border-radius: 4px; }
+body.web .pill[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); }
+body.web .where input:focus { outline-color: var(--blue); }
+body.web .places button:hover, body.web .places button:focus-visible { background: var(--blue-tint); }
+body.web .places .mine { color: var(--blue); }
+
+/* Web doctor list: rows divided by lines, blue names, Practo web buttons */
+body.web .list { padding: 2px 8px 8px; }
+body.web .card { display: grid; grid-template-columns: minmax(0, 1fr) 132px; column-gap: 12px; margin: 0 0 10px; padding: 14px 12px; border-radius: 4px; }
+body.web .card.selected { border-color: var(--outline); background: rgba(232, 250, 255, .8); box-shadow: none; }   /* --blue-tint at 80% */
+body.web .card-head { grid-area: 1 / 1 / 2 / 3; }
+body.web .addresses { grid-area: 2 / 1 / 3 / 3; }
+body.web .place-block { grid-area: 3 / 1; }
+body.web .score-row { grid-area: 4 / 1; }
+/* The two buttons sit on the right, booking first */
+body.web .card .card-actions { grid-area: 3 / 2 / 5 / 3; flex-direction: column-reverse; align-self: end; margin: 0; }
+body.web .card .btn { flex: none; width: 100%; }
+@media (hover: hover) {
+  body.web .card:hover { background: rgba(232, 250, 255, .8); }
+  body .card:hover .avatar { background: var(--surface); }
+  body.phone .card:hover:not(.selected) { background: rgba(238, 240, 255, .5); }
+}
+body.web .avatar { background: var(--blue-tint); color: var(--blue); }
+body.web .card.selected .avatar { background: var(--surface); }
+body.web .name { color: var(--blue); font-size: 20px; font-weight: 400; }
+body.web .btn { border-radius: 4px; background: var(--blue); color: var(--surface); line-height: 16px; }
+body.web .btn small { display: block; font-size: 10px; }
+body.web .btn.secondary { border: 2px solid var(--border-strong); background: var(--surface); color: var(--blue); }
+body.web .panel-head .compare { padding: 0 4px; border: 0; background: none; }
+.compare:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 4px; }
+body.web .tab.current { border-left-color: var(--blue); color: var(--blue); }
+body.web .dot { background: var(--blue); }
+body.web .clear { color: var(--blue); }
+body.web .maplibregl-ctrl-top-left { top: 58px; }
+body.web .maplibregl-ctrl-top-right { top: auto; bottom: 16px; }   /* zoom and locate move to the bottom right */
+body.web .locate { color: var(--blue); }
+.maplibregl-ctrl-top-left, .maplibregl-ctrl-top-right { top: 48px; }
+
+/* All filters: a bottom sheet on mobile, inside the left panel on web */
+.all-filters { position: absolute; z-index: 380; left: 0; right: 0; bottom: 0; height: 80%; display: flex; flex-direction: column; background: var(--surface); border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+.all-filters[hidden], .shade[hidden] { display: none; }
+.shade { position: absolute; z-index: 370; inset: 0; background: rgba(0, 0, 0, .4); }
+body.web .shade { display: none; }
+body.web .all-filters { position: static; height: auto; min-height: 0; grid-area: 2 / 1; border-radius: 0; border-right: 1px solid var(--border); }
+body.web .app:has(.all-filters:not([hidden])) .panel { visibility: hidden; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.sheet-head h2 { margin: 0; font-size: 20px; }
+.close { width: 32px; height: 32px; border: 0; background: none; color: var(--text); font-size: 24px; cursor: pointer; }
+.sheet-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 125px 1fr; }
+.sheet-body > div:last-child { overflow-y: auto; padding: 16px; }
+.sheet-body > div:last-child > .pills:first-child { flex-direction: column; align-items: flex-start; }
+.rail { overflow-y: auto; background: #f9fafc; }
+.tab { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; padding: 8px 12px; border: 0; border-left: 4px solid transparent; background: none; color: var(--text); font-size: 14px; text-align: left; cursor: pointer; }
+.tab.current { background: var(--surface); border-left-color: var(--navy); color: var(--navy); font-weight: 700; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--navy); }
+.sheet-foot { display: flex; align-items: center; gap: 16px; padding: 12px 16px; border-top: 1px solid var(--border); }
+.clear { border: 0; background: none; color: var(--navy); font-size: 14px; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.sheet-foot .btn { flex: 1; }
+.empty { padding: 16px 0; text-align: center; }
+.empty .btn { display: block; margin: 12px auto 0; padding: 0 24px; }
+
+/* Route summary, at the foot of the map (above the pull-up list on mobile) */
+.route-card { position: absolute; z-index: 310; left: 8px; right: 8px; bottom: 158px; padding: 12px 16px; background: var(--surface); border-radius: var(--radius-lg); box-shadow: 0 8px 24px rgba(0, 0, 0, .2); }
+body.web .route-card { left: 16px; right: auto; bottom: 16px; width: 320px; }
+.route-card[hidden] { display: none; }
+.route-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.eta { font-size: 18px; font-weight: 700; }
+.directions { display: flex; align-items: center; justify-content: center; margin-top: 8px; text-decoration: none; }
+
+/* The map credit wraps instead of running under the zoom buttons */
+.maplibregl-ctrl-top-left { max-width: calc(100% - 56px); }
+/* Keep map buttons and the map credit above the markers */
+.maplibregl-control-container > div { z-index: 250; }

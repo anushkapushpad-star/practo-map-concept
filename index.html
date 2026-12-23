@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Practo map concept</title>
+<link rel="icon" href="assets/practo_icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="phone">
+<!-- Marker shadow and selected glow, drawn only outside the marker's shape -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="pin-shadow" x="-30%" y="-30%" width="160%" height="170%" color-interpolation-filters="sRGB">
+    <feComponentTransfer in="SourceAlpha" result="shape"><feFuncA type="linear" slope="20"/></feComponentTransfer>
+    <feGaussianBlur in="shape" stdDeviation="3"/><feOffset dy="3" result="soft"/>
+    <feFlood flood-color="#000" flood-opacity=".2"/><feComposite in2="soft" operator="in"/><feComposite in2="shape" operator="out" result="shadow"/>
+    <feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="pin-glow" x="-30%" y="-30%" width="160%" height="170%" color-interpolation-filters="sRGB">
+    <feComponentTransfer in="SourceAlpha" result="shape"><feFuncA type="linear" slope="20"/></feComponentTransfer>
+    <feGaussianBlur in="shape" stdDeviation="3" result="halo"/>
+    <feFlood flood-color="#199fd9" flood-opacity=".8"/><feComposite in2="halo" operator="in"/><feComposite in2="shape" operator="out" result="glow"/>
+    <feGaussianBlur in="shape" stdDeviation="4"/><feOffset dy="3" result="soft"/>
+    <feFlood flood-color="#000" flood-opacity=".25"/><feComposite in2="soft" operator="in"/><feComposite in2="shape" operator="out" result="shadow"/>
+    <feMerge><feMergeNode in="shadow"/><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</svg>
+<div class="view-switch" role="group" aria-label="Preview size">
+  <button type="button" data-view="phone" aria-pressed="true">Mobile</button>
+  <button type="button" data-view="web" aria-pressed="false">Web</button>
+</div>
+<div class="app">
+  <header>
+    <img src="assets/practo_logo.png" alt="Practo" class="logo">
+    <div class="search">
+      <div class="where">
+        <input id="place" type="text" value="Indiranagar" role="combobox" aria-label="Location" aria-controls="places" aria-expanded="false" autocomplete="off">
+        <ul id="places" class="places" hidden></ul>
+      </div>
+      <select id="speciality" aria-label="Speciality">
+        <option>Dentist</option>
+        <option>Skin Specialist</option>
+        <option>General Physician</option>
+      </select>
+    </div>
+  </header>
+  <section id="panel" class="panel" aria-label="Doctors">
+    <button id="handle" class="handle" type="button" aria-label="Resize the doctor list"></button>
+    <div class="panel-head">
+      <div>
+        <h1 id="count" aria-live="polite">Doctors</h1>
+        <div id="note" class="muted">Times include typical traffic</div>
+      </div>
+      <button id="compare" class="btn secondary compare" type="button">Compare</button>
+    </div>
+    <div id="list" class="list"></div>
+  </section>
+  <main>
+    <div id="map" aria-label="Map of clinics"></div>
+    <div id="filters" class="filters" role="group" aria-label="Filters"></div>
+    <div id="menu" class="menu" hidden></div>
+    <button id="collapse" class="collapse" type="button" title="Hide the side panel" aria-label="Hide the side panel" aria-expanded="true" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div id="peek" class="peek" aria-hidden="true" hidden></div>
+    <div id="route-card" class="route-card" aria-live="polite" hidden></div>
+    <p id="message" class="message" role="alert" hidden></p>
+  </main>
+  <div id="shade" class="shade" hidden></div>
+  <section id="all-filters" class="all-filters" aria-label="All filters" hidden></section>
+</div>
+<script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<script src="js/availability.js"></script>
+<script src="js/markers.js"></script>
+<script src="js/filters.js"></script>
+<script src="js/location.js"></script>
+<script src="js/route.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

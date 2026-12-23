@@ -100,9 +100,11 @@ body.web .collapsed header, body.web .collapsed .panel { display: none; }
 .message { position: absolute; z-index: 360; top: 104px; left: 16px; right: 64px; margin: 0; padding: 16px; background: var(--note); border-radius: var(--radius-md); }
 .you { width: 18px; height: 18px; border-radius: 50%; background: var(--blue); border: 3px solid var(--surface); box-shadow: 0 0 0 8px rgba(25, 159, 217, .25); }
 .locate-row { display: flex; align-items: center; gap: 8px; }
-.all-locations { flex: none; height: 32px; padding: 0 14px; box-shadow: var(--shadow-pin); }
-.all-locations[hidden] { display: none; }
-.locate { font-size: 18px; color: var(--navy); }
+.all-doctors { flex: none; height: 32px; padding: 0 14px; box-shadow: var(--shadow-pin); }
+.all-doctors[hidden] { display: none; }
+.locate { display: grid; place-items: center; color: #111; }
+.locate svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
+.locate svg .dot-fill { fill: currentColor; stroke: none; }
 
 /* Thumbs-up markers. Only the drawn shape is clickable, not the empty box around it. */
 .mk { padding: 0; border: 0; background: none; line-height: 0; pointer-events: none; cursor: pointer; z-index: 100; }
@@ -119,8 +121,14 @@ body.web .collapsed header, body.web .collapsed .panel { display: none; }
 .mk-label { fill: var(--marker); font-size: 9px; }
 .mk-time { fill: var(--marker); font-size: 18px; font-weight: 700; }
 .mk-time.long { font-size: 13px; }
-.mk.later .mk-thumb { fill: #787887; }
-.mk.later .mk-label, .mk.later .mk-time { fill: #787887; }
+/* Light blue-purple: free today at another address. Grey: outside the ETA or distance filter */
+.mk.later .mk-thumb { fill: var(--navy-tint); stroke: var(--navy-light); stroke-width: 1.5; }
+.mk.later .mk-score, .mk.later .mk-label, .mk.later .mk-time { fill: var(--navy-light); }
+.mk.outside { z-index: 90; }
+.mk.outside .mk-thumb, .mk.outside .mk-label, .mk.outside .mk-time { fill: #787887; }
+.cluster.outside { background: #787887; z-index: 95; }
+.reach-label { padding: 3px 10px; border-radius: var(--radius-pill); background: var(--navy-light); color: var(--surface); font-size: 12px; line-height: 16px; font-weight: 700; white-space: nowrap; pointer-events: none; z-index: 80; }
+body.web .reach-label { border-radius: 4px; }
 .mk.selected { z-index: 200; }
 .mk.selected svg, .mk.selected .mk-glass { transform: scale(1.18); }
 .mk.selected svg, .mk.hovered svg { filter: url(#pin-glow); }
@@ -197,7 +205,6 @@ body.web .dot { background: var(--blue); }
 body.web .clear { color: var(--blue); }
 body.web .maplibregl-ctrl-top-left { top: 58px; }
 body.web .maplibregl-ctrl-top-right { top: auto; bottom: 16px; }   /* zoom and locate move to the bottom right */
-body.web .locate { color: var(--blue); }
 .maplibregl-ctrl-top-left, .maplibregl-ctrl-top-right { top: 48px; }
 
 /* All filters: a bottom sheet on mobile, inside the left panel on web */

@@ -61,7 +61,7 @@ function createRoute(map, onClear) {
     const bounds = new maplibregl.LngLatBounds();
     for (const c of coordinates) bounds.extend(c);
     const padding = isPhone()
-      ? { top: 235, bottom: 300, left: 45, right: 70 }   // below "All locations", above the card
+      ? { top: 235, bottom: 300, left: 45, right: 70 }   // below "All doctors", above the card
       : { top: 130, bottom: 200, left: 80, right: 110 };
     map.fitBounds(bounds, { padding, maxZoom: 15.5 });
   }

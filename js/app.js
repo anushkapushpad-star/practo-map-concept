@@ -25,30 +25,32 @@ function element(tag, className, text) {
 
 // Doctors of one speciality who pass the filters, in the chosen order.
 // A doctor passes if at least one of their clinics meets the time, ETA, distance and fee choices.
+// Clinics that only fail on ETA or distance come back separately, to be shown in grey.
 function findDoctors(doctors, clinics, you, speciality, filters) {
   const now = indiaNow();
   const window = timeWindow(filters, now);
   const byId = new Map(clinics.map(c => [c.id, c]));
   const found = [];
+  const outside = [];
+  const reach = filterReach(filters, now);
   for (const doctor of doctors) {
     if (doctor.speciality !== speciality) continue;
     if (doctor.experience < filters.experience || doctor.stories < filters.stories) continue;
     if (filters.gender !== 'any' && doctor.gender !== filters.gender) continue;
-    // Clinics outside the filters are left out altogether.
-    const places = doctor.practices.map(p => {
+    // Clinics that miss the time or fee are left out altogether.
+    const matching = doctor.practices.map(p => {
       const clinic = byId.get(p.clinic);
       const trip = estimateTrip(you, clinic);
       const inWindow = window && nextSlot(p.schedule, now, window);
       const slot = inWindow || nextSlot(p.schedule, now);
-      const match = (!window || !!inWindow)
-        && (!filters.eta || trip.minutes < filters.eta)
-        && (!filters.distance || trip.km < filters.distance)
-        && FEES[filters.fee](p.fee);
+      const match = (!window || !!inWindow) && FEES[filters.fee](p.fee);
       const open = !!slot && (!!window || slot.offset === 0);   // free today, or in the chosen time
       return { clinic, fee: p.fee, slot, trip, match, open };
     }).filter(p => p.match);
-    if (!places.some(p => p.trip.km <= NEARBY_KM)) continue;
-    // Grey marker: the doctor is free today, but at another clinic.
+    const places = matching.filter(p => !reach || p.trip.km < reach.km);
+    for (const place of matching) if (!places.includes(place)) outside.push({ doctor, place });
+    if (!places.some(p => reach || p.trip.km <= NEARBY_KM)) continue;
+    // Light blue-purple marker: the doctor is free today, but at another clinic.
     for (const place of places) place.later = !place.open && places.some(p => p.open);
     found.push({
       ...doctor,
@@ -65,7 +67,7 @@ function findDoctors(doctors, clinics, you, speciality, filters) {
     experience: (a, b) => b.experience - a.experience,
     fee: (a, b) => a.cheapest - b.cheapest
   };
-  return found.sort(order[filters.sort]);
+  return { found: found.sort(order[filters.sort]), outside, reach };
 }
 
 const initialsOf = doctor => doctor.name.replace('Dr. ', '').split(' ').map(word => word[0]).join('');
@@ -200,19 +202,22 @@ function fitClinics(map, clinics, maxZoom) {
   map.fitBounds(bounds, { padding: mapPadding(), maxZoom });
 }
 
-function clusterMarker(map, feature) {
+function clusterMarker(map, feature, source) {
   const { point_count: count } = feature.properties;
-  const button = element('button', 'cluster', String(count));
+  const button = element('button', `cluster ${source}`, String(count));
   button.type = 'button';
   button.setAttribute('aria-label', `${count} clinics, zoom in`);
   button.addEventListener('click', async event => {
     event.stopPropagation();
-    const zoom = await map.getSource('clinics').getClusterExpansionZoom(marker.clusterId);
+    const zoom = await map.getSource(source).getClusterExpansionZoom(marker.clusterId);
     map.easeTo({ center: feature.geometry.coordinates, zoom: zoom + 0.2 });
   });
   const marker = new maplibregl.Marker({ element: button }).setLngLat(feature.geometry.coordinates);
   return marker;
 }
+
+// Clinics inside and outside the ETA or distance filter are grouped separately.
+const SOURCES = ['clinics', 'outside'];
 
 const pointsOf = clinics => ({
   type: 'FeatureCollection',
@@ -233,7 +238,7 @@ async function start() {
   const map = new maplibregl.Map({ container: 'map', style: STYLE_URL, center: home, zoom: 13.6, attributionControl: false });
   map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: '<a href="https://routing.openstreetmap.de/">Routes: FOSSGIS</a>' }), 'top-left');
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
-  const allButton = element('button', 'btn all-locations', 'All locations');
+  const allButton = element('button', 'btn all-doctors', 'All doctors');
   allButton.type = 'button';
   allButton.hidden = true;
   allButton.addEventListener('click', () => viewAll());
@@ -251,6 +256,8 @@ async function start() {
   const youMarker = new maplibregl.Marker({ element: youDot }).setLngLat(home).addTo(map);
 
   let results = [];          // doctors of the chosen speciality
+  let outside = [];          // clinics beyond the ETA or distance filter
+  let reach = null;          // how far that filter goes
   let chosen = null;         // the highlighted doctor
   let pins = new Map();      // clinic id -> marker
   const clusters = new Map();
@@ -274,14 +281,15 @@ async function start() {
   let destination = null;    // while a route is shown, only this clinic's marker is on the map
 
   function redraw() {
-    if (!map.getSource('clinics') || !map.isSourceLoaded('clinics')) return;
+    if (!SOURCES.every(name => map.getSource(name) && map.isSourceLoaded(name))) return;
     const next = new Map();
     const highlighted = destination ? new Set([destination]) : soloIds();
-    for (const feature of destination ? [] : map.querySourceFeatures('clinics')) {
+    const drawn = destination ? [] : SOURCES.flatMap(source => map.querySourceFeatures(source).map(feature => ({ source, feature })));
+    for (const { source, feature } of drawn) {
       const { cluster, point_count: count, id } = feature.properties;
       if (cluster) {
-        const key = `cluster-${count}-${feature.geometry.coordinates.map(n => n.toFixed(4))}`;
-        if (!clusters.has(key)) clusters.set(key, clusterMarker(map, feature));
+        const key = `cluster-${source}-${count}-${feature.geometry.coordinates.map(n => n.toFixed(4))}`;
+        if (!clusters.has(key)) clusters.set(key, clusterMarker(map, feature, source));
         clusters.get(key).clusterId = feature.properties.cluster_id;   // ids change when the doctors do
         next.set(key, clusters.get(key));
       } else if (pins.has(id) && !highlighted.has(id)) {
@@ -299,11 +307,12 @@ async function start() {
     for (const [id, pin] of pins) pin.getElement().classList.toggle('selected', ids.has(id));
     for (const card of $('list').children) card.classList.toggle('selected', !!chosen && card.dataset.id === chosen.id);
     map.getSource('clinics')?.setData(pointsOf(clustered()));
+    map.getSource('outside')?.setData(pointsOf(ticked.size ? [] : outside.map(o => o.place.clinic)));
     map.triggerRepaint();
     offerAll();
   }
 
-  // "All locations" appears once the map has moved off the full set of options.
+  // "All doctors" appears once the map has moved off the full set of options.
   let away = false;
   const offerAll = () => { allButton.hidden = !(away || chosen || destination); };
   for (const type of ['dragstart', 'zoomstart']) {
@@ -320,7 +329,7 @@ async function start() {
     const ids = new Set(doctor ? doctor.places.map(p => p.clinic.id) : []);
     for (const [id, pin] of pins) pin.getElement().classList.toggle('hovered', ids.has(id));
     for (const [key, marker] of onScreen) {
-      if (!key.startsWith('cluster-')) continue;
+      if (!key.startsWith('cluster-clinics-')) continue;
       marker.getElement().classList.remove('hovered');
       if (!doctor) continue;
       map.getSource('clinics').getClusterLeaves(marker.clusterId, 100, 0).then(leaves => {
@@ -331,6 +340,7 @@ async function start() {
 
   const markDestination = id => {
     destination = id;
+    if (map.getLayer('reach-area')) map.setPaintProperty('reach-area', 'fill-opacity', id ? 0 : 0.1);   // keep the route easy to read
     map.triggerRepaint();
     offerAll();
   };
@@ -431,23 +441,25 @@ async function start() {
     hidePeek();
     dropRoute();
     chosen = null;
-    results = findDoctors(doctors, clinics, you, $('speciality').value, filters.current());
+    ({ found: results, outside, reach } = findDoctors(doctors, clinics, you, $('speciality').value, filters.current()));
+    drawReach();
     for (const marker of onScreen.values()) marker.remove();
     onScreen = new Map();
     pins = new Map();
-    for (const doctor of results) {
-      for (const place of doctor.places) {
-        const button = markerButton(place.clinic, doctor, place.slot, place.later);
-        button.addEventListener('click', event => {
-          event.stopPropagation();
-          hidePeek();
-          selectFromMarker(doctor, place.clinic);
-        });
-        button.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') showPeek(button, doctor, place); });
-        button.addEventListener('pointerleave', hidePeek);
-        pins.set(place.clinic.id, new maplibregl.Marker({ element: button, anchor: 'top-left', offset: MARKER_TIP })
-          .setLngLat([place.clinic.lng, place.clinic.lat]));
-      }
+    const shown = [...results.flatMap(doctor => doctor.places.map(place => ({ doctor, place }))), ...outside];
+    for (const { doctor, place } of shown) {
+      const beyond = !results.includes(doctor) || !doctor.places.includes(place);
+      const button = markerButton(place.clinic, doctor, place.slot, beyond ? 'outside' : place.later ? 'later' : '');
+      button.addEventListener('click', event => {
+        event.stopPropagation();
+        hidePeek();
+        if (beyond) showMessage(`Outside "${reach.label}": ${place.clinic.name} is ${place.trip.km.toFixed(1)} km away, about ${place.trip.minutes} min.`, 4);
+        else selectFromMarker(doctor, place.clinic);
+      });
+      button.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') showPeek(button, doctor, place); });
+      button.addEventListener('pointerleave', hidePeek);
+      pins.set(place.clinic.id, new maplibregl.Marker({ element: button, anchor: 'top-left', offset: MARKER_TIP })
+        .setLngLat([place.clinic.lng, place.clinic.lat]));
     }
     // Ticks survive a filter change for doctors who are still listed.
     for (const id of ticked) if (!results.some(d => d.id === id)) ticked.delete(id);
@@ -476,10 +488,31 @@ async function start() {
     fitNearby();
   }
 
-  // Frame the chosen location and the nearby clinics.
+  // The circle the ETA or distance filter reaches, with its label at the top.
+  const reachLabel = new maplibregl.Marker({ element: element('div', 'reach-label') });
+  function drawReach() {
+    reachLabel.remove();
+    const points = reach ? circlePoints(you, reach.radius) : [];
+    map.getSource('reach').setData(reach
+      ? { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [points] } }
+      : { type: 'FeatureCollection', features: [] });
+    if (!reach) return;
+    reachLabel.getElement().textContent = reach.label;
+    reachLabel.setLngLat(points[0]).addTo(map);
+  }
+
+  // Frame the chosen location and the nearby clinics, or the whole circle when there is one.
   function fitNearby() {
+    if (reach && !ticked.size && (outside.length || reach.radius < 14)) {
+      const bounds = new maplibregl.LngLatBounds();
+      for (const point of circlePoints(you, reach.radius)) bounds.extend(point);
+      map.fitBounds(bounds, { padding: mapPadding() });
+      away = false;
+      offerAll();
+      return;
+    }
     // Ticked doctors are framed with all their clinics, however far.
-    const near = mapped().flatMap(d => d.places).filter(p => ticked.size || p.trip.km <= NEARBY_KM).map(p => p.clinic);
+    const near = mapped().flatMap(d => d.places).filter(p => ticked.size || reach || p.trip.km <= NEARBY_KM).map(p => p.clinic);
     if (near.length) fitClinics(map, [...near, you], 14.5);
     else map.easeTo({ center: [you.lng, you.lat], zoom: 13.6 });
     away = false;
@@ -487,9 +520,14 @@ async function start() {
   }
 
   map.once('style.load', () => {
-    map.addSource('clinics', { type: 'geojson', cluster: true, clusterRadius: 44, clusterMaxZoom: 13, data: pointsOf([]) });
-    // An invisible layer, so that MapLibre loads the source.
-    map.addLayer({ id: 'clinics-hidden', type: 'circle', source: 'clinics', paint: { 'circle-opacity': 0, 'circle-radius': 1 } });
+    map.addSource('reach', { type: 'geojson', data: pointsOf([]) });
+    map.addLayer({ id: 'reach-area', type: 'fill', source: 'reach', paint: { 'fill-color': '#434ea2', 'fill-opacity': 0.1 } });
+    map.addLayer({ id: 'reach-edge', type: 'line', source: 'reach', paint: { 'line-color': '#434ea2', 'line-width': 2 } });
+    for (const name of SOURCES) {
+      map.addSource(name, { type: 'geojson', cluster: true, clusterRadius: 44, clusterMaxZoom: 13, data: pointsOf([]) });
+      // An invisible layer, so that MapLibre loads the source.
+      map.addLayer({ id: `${name}-hidden`, type: 'circle', source: name, paint: { 'circle-opacity': 0, 'circle-radius': 1 } });
+    }
     map.on('render', redraw);
     show();
   });
@@ -525,7 +563,8 @@ async function start() {
 function locateControl(onClick, beside) {
   const box = element('div', 'maplibregl-ctrl locate-row');
   const group = element('div', 'maplibregl-ctrl-group');
-  const button = element('button', 'locate', '◎');
+  const button = element('button', 'locate');
+  button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/><circle class="dot-fill" cx="12" cy="12" r="3.8"/></svg>';
   button.type = 'button';
   button.title = 'Back to me';
   button.setAttribute('aria-label', 'Back to me');

@@ -44,20 +44,47 @@ function nextSlot(schedule, now, window = { first: 0, last: 7, from: 0, to: 1440
 
 // Minutes to drive, allowing for typical Bangalore traffic at this time of day.
 // These are assumed average speeds, not live traffic.
-function trafficMinutes(km, now = indiaNow()) {
+function trafficSpeed(now) {
   const hour = now.getUTCHours();
   const weekend = now.getUTCDay() % 6 === 0;
-  let speed = 18;                                                                 // daytime, km an hour
-  if (hour >= 22 || hour < 7) speed = 30;                                         // night
-  else if (!weekend && ((hour >= 8 && hour < 11) || (hour >= 17 && hour < 21))) speed = 13;   // rush hour
-  return Math.max(3, Math.round(km / speed * 60));
+  if (hour >= 22 || hour < 7) return 30;                                         // night, km an hour
+  if (!weekend && ((hour >= 8 && hour < 11) || (hour >= 17 && hour < 21))) return 13;   // rush hour
+  return 18;                                                                      // daytime
 }
 
-// The distance is a guess until a real route arrives: straight line plus 30%.
+const trafficMinutes = (km, now = indiaNow()) => Math.max(3, Math.round(km / trafficSpeed(now) * 60));
+
+const ROAD_FACTOR = 1.3;      // roads are taken to be 30% longer than the straight line
+
+// How far the ETA and distance filters reach, or null if neither is set.
+// "km" is by road; "radius" is the same reach as a straight line, for the circle on the map.
+function filterReach(filters, now) {
+  const limits = [];
+  if (filters.eta) limits.push({ km: (filters.eta - 0.5) / 60 * trafficSpeed(now), key: 'eta' });   // minutes are rounded
+  if (filters.distance) limits.push({ km: filters.distance, key: 'distance' });
+  if (!limits.length) return null;
+  const { km, key } = limits.sort((a, b) => a.km - b.km)[0];
+  return { km, radius: km / ROAD_FACTOR, label: choiceLabel(key, filters) };
+}
+
+// The points of a circle on the map, starting at the north.
+function circlePoints(centre, radius) {
+  const points = [];
+  for (let i = 0; i <= 96; i += 1) {
+    const angle = i / 96 * 2 * Math.PI;
+    points.push([
+      centre.lng + radius / (111.195 * Math.cos(centre.lat * Math.PI / 180)) * Math.sin(angle),
+      centre.lat + radius / 111.195 * Math.cos(angle)
+    ]);
+  }
+  return points;
+}
+
+// The distance is a guess until a real route arrives.
 function estimateTrip(from, to) {
   const rad = degrees => degrees * Math.PI / 180;
   const a = Math.sin(rad(to.lat - from.lat) / 2) ** 2
     + Math.cos(rad(from.lat)) * Math.cos(rad(to.lat)) * Math.sin(rad(to.lng - from.lng) / 2) ** 2;
-  const km = 12742 * Math.asin(Math.sqrt(a)) * 1.3;
+  const km = 12742 * Math.asin(Math.sqrt(a)) * ROAD_FACTOR;
   return { km, minutes: trafficMinutes(km) };
 }

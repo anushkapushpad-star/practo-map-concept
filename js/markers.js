@@ -22,11 +22,12 @@ function markerSvg(wide, recommend, slot) {
     + `${panel}</svg>`;
 }
 
-// "later" greys the marker: the doctor is free today, but at another clinic.
-function markerButton(clinic, doctor, slot, later) {
+// state 'later' (light blue-purple): the doctor is free today, but at another clinic.
+// state 'outside' (grey): beyond the ETA or distance filter.
+function markerButton(clinic, doctor, slot, state) {
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = `mk${later ? ' later' : ''}`;
+  button.className = `mk ${state}`;
   // The frosted layer sits behind each drawing, cut to the shape of its white part.
   const glass = (kind, width, path) => `<span class="mk-glass ${kind}" style="width:${width}px;clip-path:path('${path}')"></span>`;
   button.innerHTML = glass('mk-small', 60, BASE_SMALL) + glass('mk-wide', 134, BASE_WIDE)

@@ -23,7 +23,7 @@ header { position: relative; z-index: 420; display: flex; flex-direction: column
 .places[hidden] { display: none; }
 .places button { width: 100%; min-height: 36px; padding: 0 16px; border: 0; background: none; color: var(--text); font-size: 14px; text-align: left; cursor: pointer; }
 .places button:hover, .places button:focus-visible { background: var(--navy-tint); }
-.places .mine { color: var(--navy); font-weight: 700; }
+.places .mine { display: flex; align-items: center; gap: 8px; color: var(--navy); font-weight: 700; }
 .places .heading { padding: 8px 16px 2px; color: var(--text-muted); font-size: 12px; }
 select { height: 34px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); font-size: 14px; }
 main { position: relative; flex: 1; min-height: 0; }
@@ -103,8 +103,8 @@ body.web .collapsed header, body.web .collapsed .panel { display: none; }
 .all-doctors { flex: none; height: 32px; padding: 0 14px; box-shadow: var(--shadow-pin); }
 .all-doctors[hidden] { display: none; }
 .locate { display: grid; place-items: center; color: #111; }
-.locate svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
-.locate svg .dot-fill { fill: currentColor; stroke: none; }
+.locate svg, .mine svg { flex: none; width: 20px; height: 20px; fill: none; stroke: #111; stroke-width: 2; }
+.locate svg .dot-fill, .mine svg .dot-fill { fill: #111; stroke: none; }
 
 /* Thumbs-up markers. Only the drawn shape is clickable, not the empty box around it. */
 .mk { padding: 0; border: 0; background: none; line-height: 0; pointer-events: none; cursor: pointer; z-index: 100; }

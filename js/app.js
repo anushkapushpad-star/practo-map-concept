@@ -564,7 +564,7 @@ function locateControl(onClick, beside) {
   const box = element('div', 'maplibregl-ctrl locate-row');
   const group = element('div', 'maplibregl-ctrl-group');
   const button = element('button', 'locate');
-  button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/><circle class="dot-fill" cx="12" cy="12" r="3.8"/></svg>';
+  button.innerHTML = TARGET_ICON;
   button.type = 'button';
   button.title = 'Back to me';
   button.setAttribute('aria-label', 'Back to me');

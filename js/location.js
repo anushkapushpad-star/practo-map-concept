@@ -11,6 +11,9 @@ const AREAS = [...POPULAR,
   ['Rajajinagar', 12.9915, 77.5544], ['Hebbal', 13.0358, 77.5970], ['Yelahanka', 13.1007, 77.5963]
 ];
 
+// The black target, shared by the map button and "Use my location".
+const TARGET_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/><circle class="dot-fill" cx="12" cy="12" r="3.8"/></svg>';
+
 const insideBangalore = (lat, lng) => lat > 12.83 && lat < 13.15 && lng > 77.45 && lng < 77.80;
 
 // A text box with a list of suggestions under it.
@@ -33,6 +36,7 @@ function setUpPicker(input, list, suggest) {
       const item = element('li');
       const button = element('button', row.className, row.label);
       button.type = 'button';
+      if (row.icon) button.insertAdjacentHTML('afterbegin', row.icon);
       button.addEventListener('click', () => take(row));
       item.append(button);
       return item;
@@ -77,24 +81,28 @@ function setUpLocation(boxes, onChange, say) {
   }
 
   function useMine() {
-    const fallBack = why => {
-      say(`${why} Showing Indiranagar instead.`, 5);
-      choose(...AREAS[0]);
-    };
-    if (!navigator.geolocation) return fallBack('This browser cannot share your location.');
-    say('Finding you…', 3);
+    say('Finding you…', 30);
     navigator.geolocation.getCurrentPosition(
-      ({ coords }) => insideBangalore(coords.latitude, coords.longitude)
-        ? choose('My location', coords.latitude, coords.longitude)
-        : fallBack('You seem to be outside Bangalore.'),
-      () => fallBack('Location was not shared.'),
-      { timeout: 10000 });
+      ({ coords }) => {
+        if (insideBangalore(coords.latitude, coords.longitude)) {
+          say('Showing doctors near you', 2);
+          choose('My location', coords.latitude, coords.longitude);
+        } else {
+          say('You seem to be outside Bangalore. Showing Indiranagar instead.', 5);
+          choose(...AREAS[0]);
+        }
+      },
+      // The place already chosen stays as it is.
+      error => say(error.code === error.PERMISSION_DENIED
+        ? 'To use your location, allow it for this site in your browser, then tap again.'
+        : 'Your location could not be found. Please try again.', 6),
+      { timeout: 30000, maximumAge: 300000 });
   }
 
   function suggest(query) {
     const matches = query ? AREAS.filter(([name]) => name.toLowerCase().includes(query)) : POPULAR;
     return [
-      { label: '◎ Use my location', className: 'mine', pick: useMine, notFirst: true },
+      { label: 'Use my location', className: 'mine', icon: TARGET_ICON, pick: useMine, notFirst: true },
       { heading: query ? 'Matching areas' : 'Popular in Bangalore' },
       ...matches.map(area => ({ label: area[0], pick: () => choose(...area) })),
       ...(matches.length ? [] : [{ heading: 'No area by that name' }])

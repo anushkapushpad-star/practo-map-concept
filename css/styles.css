@@ -209,7 +209,7 @@ body.web .avatar { background: var(--blue-tint); color: var(--blue); }
 body.web .card.selected .avatar { background: var(--surface); }
 body.web .name { color: var(--blue); font-size: 20px; font-weight: 400; }
 body.web .btn { border-radius: 4px; background: var(--blue); color: var(--surface); line-height: 16px; }
-body.web .btn small { display: block; font-size: 10px; line-height: 12px; }
+body.web .btn small { display: block; font-size: 10px; font-weight: 400; line-height: 12px; }
 body.web .btn.secondary { border: 2px solid var(--border-strong); background: var(--surface); color: var(--blue); }
 body.web .panel-head .compare { padding: 0 4px; border: 0; background: none; }
 .compare:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 4px; }

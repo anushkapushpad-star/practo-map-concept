@@ -88,11 +88,12 @@ function showPeek(marker, doctor, place) {
   // Above the marker, or below it when the filters are in the way; always inside the map.
   const area = peek.offsetParent.getBoundingClientRect();
   const pin = marker.getBoundingClientRect();
-  const above = pin.top - area.top - peek.offsetHeight - 14;
-  const top = above >= $('filters').offsetHeight + 4 ? above : pin.bottom - area.top + 8;
-  const left = pin.left - area.left + 25 - peek.offsetWidth / 2;
+  const scale = appScale();
+  const above = (pin.top - area.top) / scale - peek.offsetHeight - 14;
+  const top = above >= $('filters').offsetHeight + 4 ? above : (pin.bottom - area.top) / scale + 8;
+  const left = (pin.left - area.left) / scale + 25 - peek.offsetWidth / 2;
   peek.style.top = `${top}px`;
-  peek.style.left = `${Math.max(8, Math.min(left, area.width - peek.offsetWidth - 8))}px`;
+  peek.style.left = `${Math.max(8, Math.min(left, area.width / scale - peek.offsetWidth - 8))}px`;
 }
 
 const hidePeek = () => { $('peek').hidden = true; };
@@ -183,7 +184,10 @@ function cardFor(doctor, onSelect, onTick) {
 
 // Room to leave around markers so the sheet and buttons do not cover them.
 function mapPadding() {
-  if (!isPhone()) return { top: 145, bottom: 50, left: 60, right: 90 };
+  if (!isPhone()) {
+    const side = document.querySelector('.app').classList.contains('collapsed') ? 0 : $('panel').offsetWidth;   // the map runs under the panel
+    return { top: 145, bottom: 50, left: side + 60, right: 90 };
+  }
   const sheet = Math.min($('panel').offsetHeight, $('map').offsetHeight * 0.62);
   return { top: 128, bottom: sheet + 20, left: 45, right: 70 };
 }
@@ -210,7 +214,7 @@ function clusterMarker(map, feature, source) {
   button.addEventListener('click', async event => {
     event.stopPropagation();
     const zoom = await map.getSource(source).getClusterExpansionZoom(marker.clusterId);
-    map.easeTo({ center: feature.geometry.coordinates, zoom: zoom + 0.2 });
+    map.easeTo({ center: feature.geometry.coordinates, zoom: zoom + 0.2, offset: clearCentre() });
   });
   const marker = new maplibregl.Marker({ element: button }).setLngLat(feature.geometry.coordinates);
   return marker;
@@ -242,7 +246,7 @@ async function start() {
   allButton.type = 'button';
   allButton.hidden = true;
   allButton.addEventListener('click', () => viewAll());
-  map.addControl(locateControl(() => map.flyTo({ center: [you.lng, you.lat], zoom: 14 }), allButton), 'top-right');
+  map.addControl(locateControl(() => map.flyTo({ center: [you.lng, you.lat], zoom: 14, offset: clearCentre() }), allButton), 'top-right');
   // The map credit folds into its (i) button after a few seconds, so it does not cover markers.
   map.once('load', () => setTimeout(() => {
     const credit = document.querySelector('.maplibregl-ctrl-attrib');
@@ -514,7 +518,7 @@ async function start() {
     // Ticked doctors are framed with all their clinics, however far.
     const near = mapped().flatMap(d => d.places).filter(p => ticked.size || reach || p.trip.km <= NEARBY_KM).map(p => p.clinic);
     if (near.length) fitClinics(map, [...near, you], 14.5);
-    else map.easeTo({ center: [you.lng, you.lat], zoom: 13.6 });
+    else map.easeTo({ center: [you.lng, you.lat], zoom: 13.6, offset: clearCentre() });
     away = false;
     offerAll();
   }
@@ -583,6 +587,19 @@ function setCollapsed(on) {
   $('collapse').setAttribute('aria-expanded', String(!on));
 }
 
+// On a computer the mobile view is a phone of fixed shape, shrunk to fit a short window.
+function fitPhone() {
+  document.body.style.setProperty('--fit', Math.min(1, (window.innerHeight - 24) / 844));
+}
+fitPhone();
+window.addEventListener('resize', fitPhone);
+
+// How much the app is shrunk just now, to turn screen distances into the app's own.
+function appScale() {
+  const app = document.querySelector('.app');
+  return app.getBoundingClientRect().width / app.offsetWidth;
+}
+
 // The mobile pull-up list has three heights.
 const SHEET = { peek: '150px', half: '52%', full: '86%' };
 let sheetSize = 'peek';
@@ -607,7 +624,7 @@ function setUpSheet() {
   handle.addEventListener('pointermove', event => {
     if (startY === null || Math.abs(event.clientY - startY) < 6 && !dragged) return;
     dragged = true;
-    $('panel').style.setProperty('--sheet', `${Math.max(100, startHeight + startY - event.clientY)}px`);
+    $('panel').style.setProperty('--sheet', `${Math.max(100, startHeight + (startY - event.clientY) / appScale())}px`);
   });
   handle.addEventListener('pointerup', () => {
     startY = null;

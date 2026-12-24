@@ -15,7 +15,7 @@ function markerSvg(wide, doctor, slot) {
     const time = slot ? slot.time : '–';
     panel = `<text x="65" y="29" class="mk-label">${label}</text>`
       + `<text x="31" y="29" text-anchor="middle" class="mk-patients">${doctor.stories} patients</text>`
-      + `<text x="65" y="48" class="mk-time${time.length > 5 ? ' long' : ''}">${time}</text>`;
+      + `<text x="65" y="48" class="mk-time${time.length > 5 ? ' long' : ''}${slot?.offset === 0 ? ' today' : ''}">${time}</text>`;
   }
   return `<svg class="${wide ? 'mk-wide' : 'mk-small'}" width="${width}" height="79" viewBox="0 0 ${width} 79" aria-hidden="true">`
     + `<path class="mk-base" d="${wide ? BASE_WIDE : BASE_SMALL}"/>`

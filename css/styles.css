@@ -74,28 +74,38 @@ body.web .tick { accent-color: var(--blue); }
 .view-switch button { height: 28px; padding: 0 12px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; }
 .view-switch button[aria-pressed="true"] { background: var(--navy); color: var(--surface); }
 
-/* Web layout: list on the left, map on the right */
-body.web .app { display: grid; grid-template-columns: 462px 1fr; grid-template-rows: auto minmax(0, 1fr); }
-body.web header { grid-area: 1 / 1; border-right: 1px solid var(--border); }
-body.web .panel { position: static; height: auto; min-height: 0; grid-area: 2 / 1; border-radius: 0; box-shadow: none; border-right: 1px solid var(--border); padding-top: 12px; }
+/* Web layout: a frosted glass panel on the left; the map fills the window and runs underneath it */
+body.web .app { --side: 462px; display: grid; grid-template-columns: var(--side) 1fr; grid-template-rows: auto minmax(0, 1fr); }
+body.web .app.collapsed { --side: 0px; }
+body.web #map { left: calc(-1 * var(--side)); }
+body.web header, body.web .panel, body.web .all-filters { background: rgba(255, 255, 255, .495); -webkit-backdrop-filter: blur(5.5px) saturate(1.8); backdrop-filter: blur(5.5px) saturate(1.8); border-right: 1px solid rgba(255, 255, 255, .95); }
+body.web header { grid-area: 1 / 1; flex-direction: row; align-items: center; gap: 24px; height: 58px; padding: 0 16px; border-top-right-radius: 4px; }
+body.web .logo { flex: none; }
+body.web .search { flex: 1; min-width: 0; }
+body.web .panel { position: relative; height: auto; min-height: 0; grid-area: 2 / 1; border-radius: 0; box-shadow: none; padding-top: 16px; }
 body.web .handle { display: none; }
 body.web main { grid-area: 1 / 2 / 3 / 3; }
+/* The navy bar fills in behind the panel's rounded corner */
+body.web .app:not(.collapsed) main::before { content: ""; position: absolute; z-index: 300; top: 0; left: -4px; width: 4px; height: 4px; background: radial-gradient(circle at 0 100%, transparent 3.5px, var(--navy) 4px); }
 
 /* Folding the left panel away */
 .collapse { display: none; }
 body.web .collapse { position: absolute; z-index: 290; left: 0; top: 50%; display: grid; place-items: center; width: 26px; height: 56px; margin-top: -28px; padding: 0; border: 0; border-radius: 0 8px 8px 0; background: var(--surface); box-shadow: 2px 1px 4px rgba(0, 0, 0, .2); cursor: pointer; }
 .collapse svg { width: 20px; height: 20px; fill: none; stroke: var(--text); stroke-width: 2.5; }
 .collapsed .collapse svg { transform: rotate(180deg); }
-body.web .app.collapsed { grid-template-columns: 0 1fr; }
 body.web .collapsed header, body.web .collapsed .panel { display: none; }
 
 /* On a wide screen the mobile view sits in a phone frame */
-@media (min-width: 600px) {
-  body.phone { display: flex; align-items: center; justify-content: center; background: #edf0f2; }
-  body.phone .app { width: 390px; height: min(844px, calc(100% - 24px)); border-radius: 24px; box-shadow: 0 8px 32px rgba(0, 0, 0, .18); }
+@media (min-width: 600px) and (min-height: 500px), (min-width: 600px) and (pointer: fine) {
+  body.phone { display: flex; align-items: center; justify-content: center; overflow: hidden; background: #edf0f2; }
+  /* Always the shape of a phone; --fit (app.js) shrinks it when the window is short */
+  body.phone .app { flex: none; width: 390px; height: 844px; transform: scale(var(--fit, 1)); border-radius: 24px; box-shadow: 0 8px 32px rgba(0, 0, 0, .18); }
 }
-/* A real phone needs no switch */
-@media (max-width: 599px) { .view-switch { display: none; } }
+/* A real phone (upright or on its side) fills its screen and needs no switch */
+@media (max-width: 599px), (max-height: 499px) and (pointer: coarse) {
+  .view-switch { display: none; }
+  .where input, select { font-size: 16px; }   /* iPhones zoom the page in on anything smaller */
+}
 
 .message { position: absolute; z-index: 360; top: 104px; left: 16px; right: 64px; margin: 0; padding: 16px; background: var(--note); border-radius: var(--radius-md); }
 .you { width: 18px; height: 18px; border-radius: 50%; background: var(--blue); border: 3px solid var(--surface); box-shadow: 0 0 0 8px rgba(25, 159, 217, .25); }
@@ -122,6 +132,7 @@ body.web .collapsed header, body.web .collapsed .panel { display: none; }
 .mk-label { fill: var(--marker); font-size: 9px; }
 .mk-time { fill: var(--marker); font-size: 18px; font-weight: 700; }
 .mk-time.long { font-size: 13px; }
+.mk-time.today { fill: var(--green); }   /* same meaning as on the cards */
 /* Light blue-purple: free today at another address. Grey: outside the ETA or distance filter */
 .mk.later .mk-thumb { fill: var(--navy-tint); stroke: var(--navy-light); stroke-width: 1.5; }
 .mk.later .mk-score, .mk.later .mk-patients, .mk.later .mk-label, .mk.later .mk-time { fill: var(--navy-light); }
@@ -181,7 +192,7 @@ body.web .places .mine { color: var(--blue); }
 
 /* Web doctor list: rows divided by lines, blue names, Practo web buttons */
 body.web .list { padding: 2px 8px 8px; }
-body.web .card { display: grid; grid-template-columns: minmax(0, 1fr) 140px; column-gap: 8px; margin: 0 0 10px; padding: 14px 12px; border-radius: 4px; }
+body.web .card { background: rgba(255, 255, 255, .605); border-color: rgba(255, 255, 255, .95); display: grid; grid-template-columns: minmax(0, 1fr) 140px; column-gap: 8px; margin: 0 0 10px; padding: 14px 12px; border-radius: 4px; }
 body.web .card.selected { border-color: var(--outline); background: rgba(232, 250, 255, .8); box-shadow: none; }   /* --blue-tint at 80% */
 body.web .card-head { grid-area: 1 / 1 / 2 / 3; }
 body.web .addresses { grid-area: 2 / 1 / 3 / 3; }
@@ -205,7 +216,7 @@ body.web .panel-head .compare { padding: 0 4px; border: 0; background: none; }
 body.web .tab.current { border-left-color: var(--blue); color: var(--blue); }
 body.web .dot { background: var(--blue); }
 body.web .clear { color: var(--blue); }
-body.web .maplibregl-ctrl-top-left { top: 58px; }
+body.web .maplibregl-ctrl-top-left { top: 58px; left: var(--side); }
 body.web .maplibregl-ctrl-top-right { top: auto; bottom: 16px; }   /* zoom and locate move to the bottom right */
 .maplibregl-ctrl-top-left, .maplibregl-ctrl-top-right { top: 48px; }
 
@@ -214,7 +225,7 @@ body.web .maplibregl-ctrl-top-right { top: auto; bottom: 16px; }   /* zoom and l
 .all-filters[hidden], .shade[hidden] { display: none; }
 .shade { position: absolute; z-index: 370; inset: 0; background: rgba(0, 0, 0, .4); }
 body.web .shade { display: none; }
-body.web .all-filters { position: static; height: auto; min-height: 0; grid-area: 2 / 1; border-radius: 0; border-right: 1px solid var(--border); }
+body.web .all-filters { position: relative; height: auto; min-height: 0; grid-area: 2 / 1; border-radius: 0; }
 body.web .app:has(.all-filters:not([hidden])) .panel { visibility: hidden; }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); }
 .sheet-head h2 { margin: 0; font-size: 20px; }

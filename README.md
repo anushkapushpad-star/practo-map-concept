@@ -6,7 +6,7 @@ It shows which doctors are nearby, when they are next free, how patients rate th
 **This is a student concept. It is not made by, or connected to, Practo.** The Practo name and logo belong to Practo and are used here only to show the idea in context.
 
 - All doctors, clinics, ratings, fees and time slots are made up. No real appointment can be booked.
-- Travel times assume typical traffic for the hour. They are not live.
+- Travel times by bike, auto, metro and on foot are estimates from assumed average speeds. They are not live. The metro covers the Purple, Green and Yellow lines, with stations from OpenStreetMap (December 2026).
 - Drawing a route sends the starting point to the routing service named below. With "Use my location", that is your real location.
 
 ## Try it

@@ -249,6 +249,20 @@ body.web .route-card { left: 16px; right: auto; bottom: 16px; width: 320px; }
 .route-card[hidden] { display: none; }
 .route-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .eta { font-size: 18px; font-weight: 700; }
+.route-top > div { flex: 1; min-width: 0; }
+.route-top .close { flex: none; margin: -4px -8px 0 0; }
+.best { margin-left: 8px; color: var(--green); font-size: 12px; }
+/* Ways to travel: the best one large at the top, the others side by side */
+.mode-icon { flex: none; display: grid; place-items: center; color: var(--navy); }
+.mode-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.route-top .mode-icon { width: 40px; height: 40px; border-radius: 50%; background: var(--navy-tint); }
+.route-top .mode-icon svg { width: 24px; height: 24px; }
+.modes { display: flex; gap: 8px; margin: 8px 0; }
+.mode { flex: 1; display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px; border: 1px solid var(--outline); border-radius: var(--radius-md); font-size: 13px; }
+.mode b { margin-left: auto; white-space: nowrap; }
+body.web .mode { border-radius: 4px; }
+body.web .mode-icon { color: var(--blue); }
+body.web .route-top .mode-icon { background: var(--blue-tint); }
 .directions { display: flex; align-items: center; justify-content: center; margin-top: 8px; text-decoration: none; }
 
 /* The map credit wraps instead of running under the zoom buttons */

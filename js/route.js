@@ -8,6 +8,8 @@ function createRoute(map, onClear) {
   const found = new Map();
   let latest = 0;            // a newer request or a clear makes older answers stale
   let lastRequest = 0;
+  // Without the station list the card simply leaves the metro out.
+  const metro = fetch('data/metro.json').then(r => r.ok ? r.json() : null).catch(() => null);
 
   const point = p => `${p.lng.toFixed(4)},${p.lat.toFixed(4)}`;
   const line = (coordinates, estimate) => ({ type: 'Feature', properties: { estimate }, geometry: { type: 'LineString', coordinates } });
@@ -40,29 +42,52 @@ function createRoute(map, onClear) {
     return result;
   }
 
-  function fillCard(clinic, from, headline, detail) {
+  function modeIcon(mode) {
+    const icon = element('span', 'mode-icon');
+    icon.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${MODE_ICONS[mode]}</svg>`;
+    return icon;
+  }
+
+  // The best way to travel at the top, the others in a row below it.
+  function fillCard(clinic, from, km, modes, detail) {
+    const [best, ...others] = modes;
     const close = element('button', 'close', '×');
     close.type = 'button';
     close.setAttribute('aria-label', 'Close route');
     close.addEventListener('click', clear);
     const link = element('a', 'btn directions', 'Directions');
-    link.href = `https://www.google.com/maps/dir/?api=1&origin=${from.lat},${from.lng}&destination=${clinic.lat},${clinic.lng}&travelmode=driving`;
+    link.href = `https://www.google.com/maps/dir/?api=1&origin=${from.lat},${from.lng}&destination=${clinic.lat},${clinic.lng}&travelmode=${MAPS_MODES[best.mode]}`;
     link.target = '_blank';
     link.rel = 'noopener';
     const text = element('div');
-    text.append(element('div', 'eta', headline), element('div', 'clinic', `To ${clinic.name}`), element('div', 'muted', detail));
+    const headline = element('div', 'eta', `${best.minutes} min · ${km.toFixed(1)} km`);
+    headline.append(element('span', 'best', BEST_LABELS[best.mode]));
+    text.append(headline, element('div', 'clinic', `To ${clinic.name}`));
     const top = element('div', 'route-top');
-    top.append(text, close);
-    card.replaceChildren(top, link);
+    top.append(modeIcon(best.mode), text, close);
+    const rest = element('div', 'modes');
+    for (const m of others) {
+      const item = element('div', 'mode');
+      item.append(modeIcon(m.mode), element('span', '', MODE_NAMES[m.mode]), element('b', '', `${m.minutes} min`));
+      rest.append(item);
+    }
+    card.replaceChildren(top, rest);
+    const train = modes.find(m => m.mode === 'metro');
+    if (train) card.append(element('div', 'muted', `Metro: ${train.start} to ${train.end} · ${train.walk} min walk`));
+    card.append(element('div', 'muted', detail), link);
     card.hidden = false;
   }
 
   function frame(coordinates) {
     const bounds = new maplibregl.LngLatBounds();
     for (const c of coordinates) bounds.extend(c);
-    const padding = isPhone()
-      ? { top: 235, bottom: 300, left: 45, right: 70 }   // below "All doctors", above the card
-      : { top: 130, bottom: 200, left: mapPadding().left + 20, right: 110 };
+    // Below "All doctors" and above the card, always leaving some room on a short screen.
+    const height = map.getContainer().clientHeight;
+    const wanted = card.offsetHeight + (isPhone() ? 180 : 40);
+    const top = Math.max(120, Math.min(isPhone() ? 235 : 130, height - wanted - 140));
+    const bottom = Math.max(0, Math.min(wanted, height - top - 60));
+    const sides = isPhone() ? { left: 45, right: 70 } : { left: mapPadding().left + 20, right: 110 };
+    const padding = { top, bottom, ...sides };
     map.fitBounds(bounds, { padding, maxZoom: 15.5 });
   }
 
@@ -77,12 +102,13 @@ function createRoute(map, onClear) {
     } catch (error) {
       console.warn(error);
     }
+    const lines = await metro;
     if (mine !== latest) return null;
     const coordinates = result?.coordinates ?? [[from.lng, from.lat], [clinic.lng, clinic.lat]];
     const trip = result ? { km: result.km, minutes: trafficMinutes(result.km) } : estimate;
     draw(line(coordinates, !result));
-    fillCard(clinic, from, `About ${trip.minutes} min · ${trip.km.toFixed(1)} km`,
-      result ? 'Driving, with typical traffic for this hour (not live)' : 'Route unavailable. This is an estimate from the straight line.');
+    fillCard(clinic, from, trip.km, travelModes(from, clinic, trip.km, lines),
+      result ? 'Typical times, not live. The line is the road route.' : 'Route unavailable. This is an estimate from the straight line.');
     frame(coordinates);
     return result ? trip : null;
   }

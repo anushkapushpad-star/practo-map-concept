@@ -413,7 +413,7 @@ async function start() {
   function writeHeading() {
     const total = `${results.length} ${results.length === 1 ? 'doctor' : 'doctors'}`;
     $('count').textContent = ticked.size ? `${ticked.size} of ${total}` : total;
-    $('note').textContent = !comparing ? 'Times include typical traffic'
+    $('note').textContent = !comparing ? 'Travel times are by auto, in typical traffic'
       : ticked.size ? 'Only ticked doctors are on the map' : 'Tick doctors to compare them on the map';
     $('compare').textContent = comparing ? 'Done' : 'Compare';
     $('compare').disabled = !comparing && results.length < 2;

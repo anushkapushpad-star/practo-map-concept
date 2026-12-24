@@ -75,7 +75,7 @@ body.web .tick { accent-color: var(--blue); }
 .view-switch button[aria-pressed="true"] { background: var(--navy); color: var(--surface); }
 
 /* Web layout: list on the left, map on the right */
-body.web .app { display: grid; grid-template-columns: 420px 1fr; grid-template-rows: auto minmax(0, 1fr); }
+body.web .app { display: grid; grid-template-columns: 462px 1fr; grid-template-rows: auto minmax(0, 1fr); }
 body.web header { grid-area: 1 / 1; border-right: 1px solid var(--border); }
 body.web .panel { position: static; height: auto; min-height: 0; grid-area: 2 / 1; border-radius: 0; box-shadow: none; border-right: 1px solid var(--border); padding-top: 12px; }
 body.web .handle { display: none; }
@@ -118,12 +118,13 @@ body.web .collapsed header, body.web .collapsed .panel { display: none; }
 .mk-thumb { fill: var(--marker); stroke: var(--surface); stroke-width: 1; }
 .mk text { font-family: Lato, system-ui, sans-serif; }
 .mk-score { fill: var(--surface); font-size: 18px; }
+.mk-patients { fill: var(--surface); font-size: 8px; }
 .mk-label { fill: var(--marker); font-size: 9px; }
 .mk-time { fill: var(--marker); font-size: 18px; font-weight: 700; }
 .mk-time.long { font-size: 13px; }
 /* Light blue-purple: free today at another address. Grey: outside the ETA or distance filter */
 .mk.later .mk-thumb { fill: var(--navy-tint); stroke: var(--navy-light); stroke-width: 1.5; }
-.mk.later .mk-score, .mk.later .mk-label, .mk.later .mk-time { fill: var(--navy-light); }
+.mk.later .mk-score, .mk.later .mk-patients, .mk.later .mk-label, .mk.later .mk-time { fill: var(--navy-light); }
 .mk.outside { z-index: 90; }
 .mk.outside .mk-thumb, .mk.outside .mk-label, .mk.outside .mk-time { fill: #787887; }
 .cluster.outside { background: #787887; z-index: 95; }
@@ -133,7 +134,8 @@ body.web .reach-label { border-radius: 4px; }
 .mk.selected svg, .mk.selected .mk-glass { transform: scale(1.18); }
 .mk.selected svg, .mk.hovered svg { filter: url(#pin-glow); }
 .mk.hovered { z-index: 210; }
-.mk.hovered:not(.selected) svg, .mk.hovered:not(.selected) .mk-glass { transform: scale(1.1); }
+.mk.hovered svg, .mk.hovered .mk-glass { transform: scale(1.21); }
+.mk.hovered.selected svg, .mk.hovered.selected .mk-glass { transform: scale(1.3); }
 .mk:focus-visible svg { filter: drop-shadow(0 0 3px var(--blue)); }
 
 /* Cluster: several clinics close together */

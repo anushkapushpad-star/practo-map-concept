@@ -6,19 +6,21 @@ const BASE_WIDE = 'M16.1 19.96C17.52 16.66 21.37 15.18 24.64 16.66 24.92 16.79 2
 // Where the marker's tip sits inside the drawing; the map places this point on the clinic.
 const MARKER_TIP = [-25, -70];
 
-function markerSvg(wide, recommend, slot) {
+// The wide marker, used when zoomed in, also has room for the number of patients.
+function markerSvg(wide, doctor, slot) {
   const width = wide ? 134 : 60;
   let panel = '';
   if (wide) {
     const label = !slot ? 'No slots' : slot.offset === 0 ? 'Next available' : slot.day;
     const time = slot ? slot.time : '–';
     panel = `<text x="65" y="29" class="mk-label">${label}</text>`
+      + `<text x="31" y="29" text-anchor="middle" class="mk-patients">${doctor.stories} patients</text>`
       + `<text x="65" y="48" class="mk-time${time.length > 5 ? ' long' : ''}">${time}</text>`;
   }
   return `<svg class="${wide ? 'mk-wide' : 'mk-small'}" width="${width}" height="79" viewBox="0 0 ${width} 79" aria-hidden="true">`
     + `<path class="mk-base" d="${wide ? BASE_WIDE : BASE_SMALL}"/>`
     + `<path class="mk-thumb" d="${THUMB_PATH}"/>`
-    + `<text x="31" y="45" text-anchor="middle" class="mk-score">${recommend}%</text>`
+    + `<text x="31" y="${wide ? 48 : 45}" text-anchor="middle" class="mk-score">${doctor.recommend}%</text>`
     + `${panel}</svg>`;
 }
 
@@ -31,8 +33,8 @@ function markerButton(clinic, doctor, slot, state) {
   // The frosted layer sits behind each drawing, cut to the shape of its white part.
   const glass = (kind, width, path) => `<span class="mk-glass ${kind}" style="width:${width}px;clip-path:path('${path}')"></span>`;
   button.innerHTML = glass('mk-small', 60, BASE_SMALL) + glass('mk-wide', 134, BASE_WIDE)
-    + markerSvg(false, doctor.recommend, slot) + markerSvg(true, doctor.recommend, slot);
+    + markerSvg(false, doctor, slot) + markerSvg(true, doctor, slot);
   const when = slot ? `next available ${slot.day} ${slot.time}` : 'no slots this week';
-  button.setAttribute('aria-label', `${doctor.name}, ${clinic.name}, ${doctor.recommend}% recommend, ${when}`);
+  button.setAttribute('aria-label', `${doctor.name}, ${clinic.name}, ${doctor.recommend}% recommend, ${doctor.stories} patients, ${when}`);
   return button;
 }

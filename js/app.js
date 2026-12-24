@@ -522,7 +522,7 @@ async function start() {
   map.once('style.load', () => {
     map.addSource('reach', { type: 'geojson', data: pointsOf([]) });
     map.addLayer({ id: 'reach-area', type: 'fill', source: 'reach', paint: { 'fill-color': '#434ea2', 'fill-opacity': 0.1 } });
-    map.addLayer({ id: 'reach-edge', type: 'line', source: 'reach', paint: { 'line-color': '#434ea2', 'line-width': 2 } });
+    map.addLayer({ id: 'reach-edge', type: 'line', source: 'reach', paint: { 'line-color': '#434ea2', 'line-width': 1 } });
     for (const name of SOURCES) {
       map.addSource(name, { type: 'geojson', cluster: true, clusterRadius: 44, clusterMaxZoom: 13, data: pointsOf([]) });
       // An invisible layer, so that MapLibre loads the source.

@@ -56,13 +56,14 @@ function createRoute(map, onClear) {
     close.setAttribute('aria-label', 'Close route');
     close.addEventListener('click', clear);
     const link = element('a', 'btn directions', 'Directions');
+    link.append(element('small', '', 'Opens in Google Maps'));
     link.href = `https://www.google.com/maps/dir/?api=1&origin=${from.lat},${from.lng}&destination=${clinic.lat},${clinic.lng}&travelmode=${MAPS_MODES[best.mode]}`;
     link.target = '_blank';
     link.rel = 'noopener';
     const text = element('div');
     const headline = element('div', 'eta', `${best.minutes} min · ${km.toFixed(1)} km`);
     headline.append(element('span', 'best', BEST_LABELS[best.mode]));
-    text.append(headline, element('div', 'clinic', `To ${clinic.name}`));
+    text.append(headline, element('div', 'clinic', `To ${clinic.name}, ${clinic.area}`));
     const top = element('div', 'route-top');
     top.append(modeIcon(best.mode), text, close);
     const rest = element('div', 'modes');
@@ -81,12 +82,12 @@ function createRoute(map, onClear) {
   function frame(coordinates) {
     const bounds = new maplibregl.LngLatBounds();
     for (const c of coordinates) bounds.extend(c);
-    // Below "All doctors" and above the card, always leaving some room on a short screen.
+    // Above the card and "Show all doctors", always leaving some room on a short screen.
     const height = map.getContainer().clientHeight;
-    const wanted = card.offsetHeight + (isPhone() ? 180 : 40);
-    const top = Math.max(120, Math.min(isPhone() ? 235 : 130, height - wanted - 140));
+    const wanted = card.offsetHeight + (isPhone() ? 220 : 40);
+    const top = Math.max(120, Math.min(isPhone() ? 130 : 150, height - wanted - 140));
     const bottom = Math.max(0, Math.min(wanted, height - top - 60));
-    const sides = isPhone() ? { left: 45, right: 70 } : { left: mapPadding().left + 20, right: 110 };
+    const sides = isPhone() ? { left: 45, right: 125 } : { left: mapPadding().left + 20, right: 170 };
     const padding = { top, bottom, ...sides };
     map.fitBounds(bounds, { padding, maxZoom: 15.5 });
   }

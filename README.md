@@ -12,7 +12,7 @@ It shows which doctors are nearby, when they are next free, how patients rate th
 ## Try it
 
 - Switch between the **Mobile** and **Web** versions at the top right.
-- Tap a marker to see the doctor. Tap it again for the route.
+- Tap a marker to see the doctor. For the route, tap it again (web) or tap **Directions** (mobile).
 - Tap **Compare** and tick doctors to see only those on the map.
 
 ## Built with

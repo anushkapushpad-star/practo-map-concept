@@ -8,7 +8,7 @@ const OPTIONS = {
   time: [['any', 'Any time'], ['4h', 'Next 4 hours'], ['today', 'Today'], ['tomorrow', 'Tomorrow'], ['week', 'Next 7 days'], ['pick', 'Pick day and time']],
   part: [['any', 'Any hour'], ['morning', 'Morning 6–12'], ['afternoon', 'Afternoon 12–5'], ['evening', 'Evening 5–10']],
   experience: [[0, 'Any'], [5, '5+ years'], [10, '10+ years'], [15, '15+ years'], [20, '20+ years']],
-  eta: [[0, 'Any'], [30, 'Under 30 min'], [60, 'Under 60 min'], [90, 'Under 90 min']],
+  eta: [[0, 'Any'], [10, 'Under 10 min'], [20, 'Under 20 min'], [30, 'Under 30 min']],
   gender: [['any', 'Any'], ['Female', 'Female'], ['Male', 'Male']],
   fee: [['any', 'Any'], ['low', '₹0–500'], ['500', 'Above ₹500'], ['1000', 'Above ₹1,000'], ['2000', 'Above ₹2,000']],
   stories: [[0, 'Any'], [30, '30+'], [200, '200+']],

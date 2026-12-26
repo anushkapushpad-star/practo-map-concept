@@ -1,6 +1,6 @@
 /* Design system v1.0 */
 :root {
-  --navy: #28328c; --navy-light: #434ea2; --navy-tint: #eef0ff; --blue-tint: #e8faff; --blue: #199fd9; --green: #00a500; --marker: #2d218e;
+  --navy: #28328c; --navy-light: #434ea2; --navy-tint: #eef0ff; --blue-tint: #e8faff; --blue: #199fd9; --green: #00a500; --marker: #2d218e; --later: #dfe2fb;
   --text: #414146; --text-muted: #787887; --surface: #fff; --border: #f0f0f5; --border-strong: #dcdcdc; --outline: #e6e6ec; --note: #fff8e6;
   --radius-md: 12px; --radius-lg: 16px; --radius-pill: 999px;
   --shadow-pin: 0 4px 8px rgba(0, 0, 0, .18);
@@ -70,13 +70,33 @@ main { position: relative; flex: 1; min-height: 0; }
 .btn.secondary { background: var(--navy-tint); color: var(--navy); }
 .card.selected .btn.secondary { background: var(--surface); }
 
+/* Mobile: the doctor card after a tap on a marker. It covers the list while it is open */
+.doctor-sheet { position: absolute; z-index: 355; left: 0; right: 0; bottom: 0; min-height: 150px; background: var(--surface); border-radius: var(--radius-lg) var(--radius-lg) 0 0; box-shadow: 0 -4px 16px rgba(0, 0, 0, .14); animation: slide-up .28s cubic-bezier(.2, .8, .2, 1); }
+.doctor-sheet[hidden], body.web .doctor-sheet { display: none; }
+@keyframes slide-up { from { transform: translateY(100%); } }
+.doctor-sheet .handle { display: block; width: 100%; }
+.doctor-body { padding: 0 16px max(16px, env(safe-area-inset-bottom)); }
+.doctor-body .who { flex: 1; min-width: 0; }
+.doctor-body .name { cursor: inherit; }
+.doctor-body .close { align-self: flex-start; width: 44px; height: 44px; margin: -8px -12px 0 0; padding: 0; border: 0; background: none; color: var(--text); font-size: 24px; line-height: 1; cursor: pointer; }
+.doctor-body .clinic { margin-top: 12px; }
+.doctor-body .btn { height: 44px; }
+.times { display: flex; gap: 8px; margin: 12px -16px 0; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
+.time { flex: none; height: 40px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface); color: var(--navy); font-size: 13px; cursor: pointer; }
+.time[aria-pressed="true"] { border-color: var(--navy); background: var(--navy-tint); font-weight: 700; }
+
 /* Mobile / Web switch, top right of the window */
 .view-switch { position: fixed; top: 12px; right: 12px; z-index: 400; display: flex; padding: 2px; gap: 2px; background: var(--surface); border-radius: var(--radius-pill); box-shadow: var(--shadow-pin); }
 .view-switch button { height: 28px; padding: 0 12px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; }
 .view-switch button[aria-pressed="true"] { background: var(--navy); color: var(--surface); }
 
+/* Registered as a length so that folding the panel can be animated */
+@property --side { syntax: "<length>"; inherits: true; initial-value: 0px; }
+
 /* Web layout: a frosted glass panel on the left; the map fills the window and runs underneath it */
-body.web .app { --side: 462px; display: grid; grid-template-columns: var(--side) 1fr; grid-template-rows: auto minmax(0, 1fr); }
+body.web .app { --side: 462px; display: grid; grid-template-columns: var(--side) 1fr; grid-template-rows: auto minmax(0, 1fr); transition: --side .34s cubic-bezier(.2, .8, .2, 1); }
+/* The panel keeps its width and slides out to the left with its column */
+body.web header, body.web .panel, body.web .all-filters { justify-self: end; width: 462px; }
 body.web .app.collapsed { --side: 0px; }
 body.web #map { left: calc(-1 * var(--side)); }
 body.web header, body.web .panel, body.web .all-filters { background: rgba(255, 255, 255, .495); -webkit-backdrop-filter: blur(5.5px) saturate(1.8); backdrop-filter: blur(5.5px) saturate(1.8); border-right: 1px solid rgba(255, 255, 255, .95); }
@@ -92,9 +112,13 @@ body.web .app:not(.collapsed) main::before { content: ""; position: absolute; z-
 /* Folding the left panel away */
 .collapse { display: none; }
 body.web .collapse { position: absolute; z-index: 290; left: 0; top: 50%; display: grid; place-items: center; width: 26px; height: 56px; margin-top: -28px; padding: 0; border: 0; border-radius: 0 8px 8px 0; background: var(--surface); box-shadow: 2px 1px 4px rgba(0, 0, 0, .2); cursor: pointer; }
-.collapse svg { width: 20px; height: 20px; fill: none; stroke: var(--text); stroke-width: 2.5; }
+.collapse svg { transition: transform .34s ease-out; width: 20px; height: 20px; fill: none; stroke: var(--text); stroke-width: 2.5; }
 .collapsed .collapse svg { transform: rotate(180deg); }
-body.web .collapsed header, body.web .collapsed .panel { display: none; }
+body.web .collapsed header, body.web .collapsed .panel, body.web .collapsed .all-filters { visibility: hidden; transition: visibility 0s .34s; }
+@media (prefers-reduced-motion: reduce) {
+  body.web .app, .collapse svg, .mk svg { transition: none; }
+  .mk svg, .doctor-sheet { animation: none !important; }
+}
 
 /* On a wide screen the mobile view sits in a phone frame */
 @media (min-width: 600px) and (min-height: 500px), (min-width: 600px) and (pointer: fine) {
@@ -110,58 +134,90 @@ body.web .collapsed header, body.web .collapsed .panel { display: none; }
 
 .message { position: absolute; z-index: 360; top: 104px; left: 16px; right: 64px; margin: 0; padding: 16px; background: var(--note); border-radius: var(--radius-md); }
 .you { width: 18px; height: 18px; border-radius: 50%; background: var(--blue); border: 3px solid var(--surface); box-shadow: 0 0 0 8px rgba(25, 159, 217, .25); }
-.locate-row { display: flex; align-items: center; gap: 8px; }
-.all-doctors { flex: none; height: 32px; padding: 0 14px; box-shadow: var(--shadow-pin); }
+/* "Show all 6 doctors": bottom centre of the map, above the pull-up list and the route card */
+.all-doctors { position: absolute; z-index: 270; bottom: var(--clear, 16px); left: 50%; transform: translateX(-50%); height: 34px; padding: 0 16px; border: 0; border-radius: var(--radius-pill); background: var(--surface); color: var(--navy); font-size: 13px; font-weight: 700; white-space: nowrap; box-shadow: 0 2px 10px rgba(0, 0, 0, .25); cursor: pointer; }
+body.web .all-doctors { bottom: 24px; border-radius: 4px; }
+body.web main:has(.route-card:not([hidden])) .all-doctors { left: calc(50% + 140px); }   /* beside the route card */
+.all-doctors:hover { background: var(--navy-tint); }
 .all-doctors[hidden] { display: none; }
 .locate { display: grid; place-items: center; color: #111; }
 .locate svg, .mine svg { flex: none; width: 20px; height: 20px; fill: none; stroke: #111; stroke-width: 2; }
 .locate svg .dot-fill, .mine svg .dot-fill { fill: #111; stroke: none; }
 
-/* Thumbs-up markers. Only the drawn shape is clickable, not the empty box around it. */
-.mk { padding: 0; border: 0; background: none; line-height: 0; pointer-events: none; cursor: pointer; z-index: 100; }
-/* The shadow filters (in index.html) draw only outside the shape, so the frosted part stays clear */
-.mk svg { display: block; position: relative; overflow: visible; transform-origin: 25px 70px; filter: url(#pin-shadow); }
+/* Markers. Only the drawn shape is clickable, not the empty box around it. */
+.mk { width: 42px; height: 60px; padding: 0; border: 0; background: none; line-height: 0; pointer-events: none; cursor: pointer; z-index: 100; }
+.mk-body { position: absolute; inset: 0; transform-origin: 18px 60px; }
+/* The shadow filters are in index.html */
+.mk svg { display: block; position: absolute; left: 0; overflow: visible; transition: transform .16s ease-out; filter: url(#pin-shadow); }
 .mk svg * { pointer-events: auto; }
-.mk-glass { display: block; position: absolute; left: 0; top: 0; height: 79px; transform-origin: 25px 70px; -webkit-backdrop-filter: blur(5px) saturate(1.8); backdrop-filter: blur(5px) saturate(1.8); }
-.mk .mk-wide, #map.zoomed-in .mk .mk-small { display: none; }
-#map.zoomed-in .mk .mk-wide { display: block; }
-.mk-base { fill: rgba(255, 255, 255, .45); stroke: rgba(255, 255, 255, .95); stroke-width: 1.5; }
+.mk .mk-small { left: 3.8px; top: 20.3px; transform-origin: 14.2px 39.7px; }
+.mk-hit { fill: transparent; }
+.mk .mk-wide { top: 1px; transform-origin: 18px 59px; }
+.mk .mk-pill { top: 24px; transform-origin: 18px 36px; }
+.mk .mk-wide, .mk .mk-pill, .mk.open .mk-small { display: none; }
+body.web .mk.open .mk-wide, body.phone .mk.open .mk-pill { display: block; animation: open-card .28s ease-out; }
+.mk-pill .mk-percent, .mk-pill .mk-time { font-size: 12px; }
+/* The card on the left of its tip, where it would otherwise cover another */
+.mk.flip :is(.mk-wide, .mk-pill) { left: calc(37px - var(--w)); }
+.mk.flip .mk-wide { transform-origin: calc(var(--w) - 19px) 59px; }
+.mk.flip .mk-pill { transform-origin: calc(var(--w) - 19px) 36px; }
+.mk.flip :is(.mk-wide, .mk-pill) .mk-base { transform: translateX(calc(var(--w) - 1px)) scaleX(-1); }
+@keyframes open-card { from { opacity: 0; transform: scale(.8); } }
+.mk-base { fill: var(--surface); stroke: var(--surface); stroke-width: 1.5; }
 .mk-thumb { fill: var(--marker); stroke: var(--surface); stroke-width: 1; }
+.mk-strip { fill: var(--marker); }
+.mk-icon { fill: var(--surface); }
 .mk text { font-family: Lato, system-ui, sans-serif; }
-.mk-score { fill: var(--surface); font-size: 18px; }
-.mk-patients { fill: var(--surface); font-size: 8px; }
-.mk-label { fill: var(--marker); font-size: 9px; }
-.mk-time { fill: var(--marker); font-size: 18px; font-weight: 700; }
-.mk-time.long { font-size: 13px; }
+.mk-score, .mk-percent, .mk-patients { fill: var(--surface); }
+.mk-score { font-size: 21px; font-weight: 700; }
+.mk-percent, .mk-time { font-size: 13px; font-weight: 700; }
+.mk-patients { font-size: 12px; }
+.mk-time { fill: var(--marker); }
 .mk-time.today { fill: var(--green); }   /* same meaning as on the cards */
-/* Light blue-purple: free today at another address. Grey: outside the ETA or distance filter */
-.mk.later .mk-thumb { fill: var(--navy-tint); stroke: var(--navy-light); stroke-width: 1.5; }
-.mk.later .mk-score, .mk.later .mk-patients, .mk.later .mk-label, .mk.later .mk-time { fill: var(--navy-light); }
+/* The grown card. The marker underneath stays, unseen, so the mouse does not lose it */
+.mk.grown { z-index: 290; }
+.mk .mk-full { animation: open-card .2s ease-out; }
+.mk.grown svg:not(.mk-full) { opacity: 0; }
+.mk.grown .mk-full { transform: none; }
+.mk-rule { stroke: var(--outline); }
+.mk-name { fill: var(--navy); font-size: 14px; font-weight: 700; }
+.mk-clinic { fill: var(--text); font-size: 13px; }
+.mk-more { fill: var(--text); font-size: 12px; }
+/* Joins the cards of one doctor's clinics */
+.links { position: absolute; z-index: 85; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.links path { fill: none; stroke: var(--navy-light); stroke-width: 1.5; stroke-dasharray: 6 5; }
+/* Solid: free today. Light blue-purple: tomorrow or later. Grey: outside the ETA or distance filter */
+.mk.later .mk-thumb { fill: var(--later); }
+.mk.later .mk-strip { fill: var(--later); }
+.mk.later .mk-score, .mk.later .mk-percent, .mk.later .mk-patients, .mk.later .mk-time, .mk.later .mk-icon { fill: var(--navy-light); }
 .mk.outside { z-index: 90; }
-.mk.outside .mk-thumb, .mk.outside .mk-label, .mk.outside .mk-time { fill: #787887; }
-.cluster.outside { background: #787887; z-index: 95; }
+.mk.outside .mk-thumb, .mk.outside .mk-strip, .mk.outside .mk-time { fill: #787887; }
+/* While one doctor stands out, the others turn pale. Solid, so that no street names show through */
+.mk.faded, .cluster.faded { --tone: #ecedf4; z-index: 88; }
+.mk.faded :is(.mk-thumb, .mk-strip) { fill: #ecedf4; }
+.mk.faded :is(.mk-score, .mk-percent, .mk-patients, .mk-time, .mk-icon) { fill: #6a6d8c; }
+.cluster.faded :is(b, small), .cluster.faded .cluster-body { color: #6a6d8c; }
+.mk :is(path, text) { transition: fill .2s ease-out; }
 .reach-label { padding: 3px 10px; border-radius: var(--radius-pill); background: var(--navy-light); color: var(--surface); font-size: 12px; line-height: 16px; font-weight: 700; white-space: nowrap; pointer-events: none; z-index: 80; }
 body.web .reach-label { border-radius: 4px; }
+.mk.sibling { z-index: 190; }
 .mk.selected { z-index: 200; }
-.mk.selected svg, .mk.selected .mk-glass { transform: scale(1.18); }
-.mk.selected svg, .mk.hovered svg { filter: url(#pin-glow); }
+.mk.selected svg { transform: scale(1.08); }
+.mk.selected svg, .mk.sibling svg, .mk.hovered svg { filter: url(#pin-glow); }
 .mk.hovered { z-index: 210; }
-.mk.hovered svg, .mk.hovered .mk-glass { transform: scale(1.21); }
-.mk.hovered.selected svg, .mk.hovered.selected .mk-glass { transform: scale(1.3); }
+.mk.hovered svg { transform: scale(1.14); }
 .mk:focus-visible svg { filter: drop-shadow(0 0 3px var(--blue)); }
 
-/* Cluster: several clinics close together */
-.cluster { width: 36px; height: 36px; padding: 0; border: 3px solid var(--surface); border-radius: 50%; background: var(--navy); color: var(--surface); font-size: 14px; font-weight: 700; box-shadow: var(--shadow-pin); cursor: pointer; z-index: 150; }
-
-.cluster.hovered { box-shadow: 0 0 0 5px rgba(25, 159, 217, .5), var(--shadow-pin); z-index: 210; }
-
-/* Small doctor card shown while the mouse is on a marker */
-.peek { position: absolute; z-index: 280; left: 0; top: 0; display: flex; align-items: center; gap: 12px; width: 270px; padding: 12px; border: 1px solid var(--outline); border-radius: var(--radius-md); background: var(--surface); box-shadow: 0 8px 24px rgba(0, 0, 0, .2); pointer-events: none; }
-.peek[hidden] { display: none; }
-body.web .peek { border-radius: 4px; }
-.peek > div:last-child { min-width: 0; }
-.peek .name { cursor: inherit; }
-body.web .peek .name { font-size: 16px; }
+/* Clusters: several clinics close together. Corners match the thumbs-up shape */
+.cluster { padding: 0; border: 0; background: none; cursor: pointer; z-index: 150; --tone: var(--marker); }
+.cluster.outside { z-index: 95; --tone: #787887; }
+.cluster-body { display: flex; align-items: center; gap: 8px; height: 46px; padding: 5px 12px 5px 5px; border-radius: 10px; background: var(--surface); box-shadow: var(--shadow-pin); color: var(--text); font-size: 13px; line-height: 16px; text-align: left; white-space: nowrap; }
+.cluster b { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 7px; background: var(--tone); color: var(--surface); font-size: 16px; }
+.cluster small { display: block; color: var(--green); font-size: 12px; font-weight: 700; }
+.cluster.hovered { z-index: 210; }
+.cluster.hovered .cluster-body { outline: 4px solid rgba(25, 159, 217, .5); }
+.cluster:focus-visible { outline: none; }
+.cluster:focus-visible .cluster-body { outline: 3px solid var(--blue); }
 
 /* Quick filters, over the top of the map */
 .filters { position: absolute; z-index: 300; top: 0; left: 0; right: 0; display: flex; gap: 8px; padding: 8px; overflow-x: auto; scrollbar-width: none; }
@@ -210,7 +266,7 @@ body.web .avatar { background: var(--blue-tint); color: var(--blue); }
 body.web .card.selected .avatar { background: var(--surface); }
 body.web .name { color: var(--blue); font-size: 20px; font-weight: 400; }
 body.web .btn { border-radius: 4px; background: var(--blue); color: var(--surface); line-height: 16px; }
-body.web .btn small { display: block; font-size: 10px; font-weight: 400; line-height: 12px; }
+body.web .card .btn small { display: block; font-size: 10px; font-weight: 400; line-height: 12px; }
 body.web .btn.secondary { border: 2px solid var(--border-strong); background: var(--surface); color: var(--blue); }
 body.web .panel-head .compare { padding: 0 4px; border: 0; background: none; color: var(--navy); }
 .compare:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 4px; }
@@ -258,13 +314,15 @@ body.web .route-card { left: 16px; right: auto; bottom: 16px; width: 320px; }
 .mode-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .route-top .mode-icon { width: 40px; height: 40px; border-radius: 50%; background: var(--navy-tint); }
 .route-top .mode-icon svg { width: 24px; height: 24px; }
-.modes { display: flex; gap: 8px; margin: 8px 0; }
-.mode { flex: 1; display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px; border: 1px solid var(--outline); border-radius: var(--radius-md); font-size: 13px; }
+.route-card .clinic { font-weight: 400; }
+.modes { display: flex; margin: 10px 0; padding: 8px 0; border: solid var(--outline); border-width: 1px 0; }
+.mode { flex: 1; display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.mode + .mode { margin-left: 14px; padding-left: 14px; border-left: 1px solid var(--outline); }
 .mode b { margin-left: auto; white-space: nowrap; }
-body.web .mode { border-radius: 4px; }
 body.web .mode-icon { color: var(--blue); }
 body.web .route-top .mode-icon { background: var(--blue-tint); }
-.directions { display: flex; align-items: center; justify-content: center; margin-top: 8px; text-decoration: none; }
+.directions small { font-size: 11px; font-weight: 400; line-height: 13px; }
+.directions { display: flex; flex-direction: column; height: 44px; line-height: 17px; align-items: center; justify-content: center; margin-top: 8px; text-decoration: none; }
 
 /* The map credit wraps instead of running under the zoom buttons */
 .maplibregl-ctrl-top-left { max-width: calc(100% - 56px); }

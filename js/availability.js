@@ -88,3 +88,14 @@ function estimateTrip(from, to) {
   const km = 12742 * Math.asin(Math.sqrt(a)) * ROAD_FACTOR;
   return { km, minutes: trafficMinutes(km) };
 }
+
+// The day of a free time. On the map: "Today", "Thu". In lists there is room for "Tomorrow (Thu)".
+// A week ahead has the same weekday as today, so it is written as a date: "30 Dec".
+function shortDay(slot) {
+  if (slot.offset === 0) return 'Today';
+  const date = indiaNow();
+  date.setUTCDate(date.getUTCDate() + slot.offset);
+  if (slot.offset < 7) return DAY_NAMES[date.getUTCDay()];
+  return `${date.getUTCDate()} ${date.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' })}`;
+}
+const longDay = slot => slot.offset === 1 ? `Tomorrow (${shortDay(slot)})` : shortDay(slot);

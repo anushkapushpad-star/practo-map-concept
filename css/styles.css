@@ -1,6 +1,6 @@
 /* Design system v1.0 */
 :root {
-  --navy: #28328c; --navy-light: #434ea2; --navy-tint: #eef0ff; --blue-tint: #e8faff; --blue: #199fd9; --green: #00a500; --marker: #2d218e; --later: #dfe2fb;
+  --navy: #28328c; --navy-light: #434ea2; --navy-tint: #eef0ff; --blue-tint: #e8faff; --blue: #199fd9; --green: #00a500; --later: #dfe2fb;
   --text: #414146; --text-muted: #787887; --surface: #fff; --border: #f0f0f5; --border-strong: #dcdcdc; --outline: #e6e6ec; --note: #fff8e6;
   --radius-md: 12px; --radius-lg: 16px; --radius-pill: 999px;
   --shadow-pin: 0 4px 8px rgba(0, 0, 0, .18);
@@ -58,7 +58,7 @@ main { position: relative; flex: 1; min-height: 0; }
 /* Address tabs for a doctor with several clinics */
 .addresses { display: flex; gap: 8px; margin-top: 8px; overflow-x: auto; }
 .address { flex: none; height: 36px; padding: 0 12px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--text-muted); font-size: 12px; cursor: pointer; }
-.address[aria-selected="true"] { border-bottom-color: var(--marker); color: var(--marker); }
+.address[aria-selected="true"] { border-bottom-color: var(--navy); color: var(--navy); }
 .muted { color: var(--text-muted); font-size: 12px; }
 .place-block { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
 .clinic, .fee { font-weight: 700; }
@@ -164,15 +164,15 @@ body.web .mk.open .mk-wide, body.phone .mk.open .mk-pill { display: block; anima
 .mk.flip :is(.mk-wide, .mk-pill) .mk-base { transform: translateX(calc(var(--w) - 1px)) scaleX(-1); }
 @keyframes open-card { from { opacity: 0; transform: scale(.8); } }
 .mk-base { fill: var(--surface); stroke: var(--surface); stroke-width: 1.5; }
-.mk-thumb { fill: var(--marker); stroke: var(--surface); stroke-width: 1; }
-.mk-strip { fill: var(--marker); }
+.mk-thumb { fill: var(--navy); stroke: var(--surface); stroke-width: 1; }
+.mk-strip { fill: var(--navy); }
 .mk-icon { fill: var(--surface); }
 .mk text { font-family: Lato, system-ui, sans-serif; }
 .mk-score, .mk-percent, .mk-patients { fill: var(--surface); }
 .mk-score { font-size: 21px; font-weight: 700; }
 .mk-percent, .mk-time { font-size: 13px; font-weight: 700; }
 .mk-patients { font-size: 12px; }
-.mk-time { fill: var(--marker); }
+.mk-time { fill: var(--navy); }
 .mk-time.today { fill: var(--green); }   /* same meaning as on the cards */
 /* The grown card. The marker underneath stays, unseen, so the mouse does not lose it */
 .mk.grown { z-index: 290; }
@@ -209,7 +209,7 @@ body.web .reach-label { border-radius: 4px; }
 .mk:focus-visible svg { filter: drop-shadow(0 0 3px var(--blue)); }
 
 /* Clusters: several clinics close together. Corners match the thumbs-up shape */
-.cluster { padding: 0; border: 0; background: none; cursor: pointer; z-index: 150; --tone: var(--marker); }
+.cluster { padding: 0; border: 0; background: none; cursor: pointer; z-index: 150; --tone: var(--navy); }
 .cluster.outside { z-index: 95; --tone: #787887; }
 .cluster-body { display: flex; align-items: center; gap: 8px; height: 46px; padding: 5px 12px 5px 5px; border-radius: 10px; background: var(--surface); box-shadow: var(--shadow-pin); color: var(--text); font-size: 13px; line-height: 16px; text-align: left; white-space: nowrap; }
 .cluster b { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 7px; background: var(--tone); color: var(--surface); font-size: 16px; }
@@ -239,6 +239,10 @@ body.web .chip[data-key] { min-width: 124px; text-align: left; }
 body.web .chip.active { background: var(--surface); color: var(--navy); font-weight: 700; }
 body.web .chip.plain { padding: 0; background: none; font-weight: 400; color: var(--surface); }
 body.web .chip.plain.active { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 1240px) {
+  body.web .filters { gap: 8px; }
+  body.web .filters .chip { min-width: 0; padding: 0 10px; }
+}
 body.web .chip.reset { color: var(--blue); font-weight: 700; }
 body.web .menu { top: 52px; border-radius: 4px; }
 body.web .pill, body.web .where input, body.web select, body.web .places, body.web .route-card { border-radius: 4px; }
@@ -328,3 +332,78 @@ body.web .route-top .mode-icon { background: var(--blue-tint); }
 .maplibregl-ctrl-top-left { max-width: calc(100% - 56px); }
 /* Keep map buttons and the map credit above the markers */
 .maplibregl-control-container > div { z-index: 250; }
+
+/* ---- Feedback, movement, card layout and compare ---- */
+
+/* Filters scroll beside the Mobile / Web switch, never under it */
+body.web .filters { padding-right: 16px; border-right: 180px solid var(--navy); }
+@media (max-width: 1240px) {
+  body.web .filters { gap: 8px; }
+  body.web .filters .chip { min-width: 0; padding: 0 10px; }
+}
+body.web .chip.reset { color: var(--surface); text-decoration: underline; text-underline-offset: 4px; }
+
+/* One typeface, also on the map's own labels */
+.maplibregl-map { font-family: Lato, system-ui, sans-serif; }
+
+/* Every control answers the mouse, the finger and the keyboard */
+.btn, .chip, .pill, .tab, .address, .time, .all-doctors, .collapse, .close { transition: background-color .15s ease-out, border-color .15s ease-out, transform .12s ease-out; }
+.btn:active, .chip:active, .pill:active, .time:active { transform: scale(.97); }
+@media (hover: hover) {
+  .btn:not(.secondary):hover { background: var(--navy-light); }
+  .btn.secondary:hover { background: var(--later); }
+  body.web .btn:not(.secondary):hover { background: #0477ba; }
+  body.web .btn.secondary:hover { background: var(--blue-tint); border-color: var(--blue); }
+  body.web .panel-head .compare:hover { background: none; }
+  body.phone .chip:not(.active):hover, .pill:not([aria-pressed="true"]):hover, .time:not([aria-pressed="true"]):hover { background: var(--navy-tint); }
+  body.web .chip[data-key]:not(.active):hover { box-shadow: inset 0 0 0 1px var(--surface); }
+  body.web .pill:not([aria-pressed="true"]):hover { border-color: var(--blue); background: var(--blue-tint); }
+  .tab:not(.current):hover, .address:not([aria-selected="true"]):hover { color: var(--navy); }
+}
+:is(.btn, .chip, .pill, .tab, .address, .time, .name, .close, .collapse, .all-doctors, .card, .handle, select):focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.filters .chip:focus-visible { outline-color: var(--surface); outline-offset: -3px; }
+body.phone .filters .chip:focus-visible { outline-color: var(--blue); }
+
+/* The pull-up list glides between its heights */
+body.phone .panel { transition: height .28s cubic-bezier(.2, .8, .2, 1); }
+body.phone .panel.dragging { transition: none; }
+
+/* Things that open, open with a short movement */
+@keyframes drop-in { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes fade-in { from { opacity: 0; } }
+.menu, .places { animation: drop-in .16s ease-out; }
+.route-card { animation: rise-in .24s cubic-bezier(.2, .8, .2, 1); }
+.shade { animation: fade-in .2s ease-out; }
+body.phone .all-filters { animation: slide-up .28s cubic-bezier(.2, .8, .2, 1); }
+body.web .all-filters { animation: fade-in .16s ease-out; }
+
+/* One arrow everywhere, and a pin in the location field */
+.chip .chevron { flex: none; width: 14px; height: 14px; stroke-width: 2.5; margin-left: 6px; }
+.chip[data-key] { display: inline-flex; align-items: center; justify-content: space-between; }
+select { -webkit-appearance: none; appearance: none; padding: 0 32px 0 12px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23414146' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 10px center / 14px no-repeat; text-overflow: ellipsis; }
+body.phone .chip .chevron { margin-left: 3px; }
+body.phone .filters { gap: 6px; }
+body.phone .filters .chip { padding: 0 11px; }
+.where input { padding-left: 32px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23414146' stroke-width='2'%3E%3Cpath d='M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.800 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.500' r='2.500'/%3E%3C/svg%3E") 10px center / 16px no-repeat; }
+
+/* The free time sits with the booking button */
+.fee { color: var(--text-muted); font-size: 12px; }
+.fee b { color: var(--text); font-size: 14px; }
+.card-actions { flex-wrap: wrap; }
+.card-actions .next { flex: 1 0 100%; }
+.card-actions .next small { font-size: 12px; font-weight: 400; color: var(--text-muted); }
+body.web .card { grid-template-columns: minmax(0, 1fr) 152px; }
+body.web .addresses { grid-area: 2 / 1 / 3 / 2; }
+body.web .address { padding-left: 8px; padding-right: 8px; }
+body.web .card .card-actions { grid-area: 1 / 2 / 4 / 3; flex-wrap: nowrap; }
+body.web .card-actions .next { order: 1; flex: none; font-size: 13px; line-height: 16px; text-align: center; }
+body.web .card-actions .next small { display: block; }
+
+/* Ticked doctors look ticked */
+.list.comparing .card:has(.tick:checked) { border-color: var(--navy); background: var(--navy-tint); }
+.list.comparing .card:has(.tick:checked) :is(.avatar, .btn.secondary) { background: var(--surface); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

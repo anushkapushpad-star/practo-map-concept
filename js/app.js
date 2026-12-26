@@ -51,6 +51,9 @@ function findDoctors(doctors, clinics, you, speciality, filters) {
     const places = matching.filter(p => !reach || p.trip.km < reach.km);
     for (const place of matching) if (!places.includes(place)) outside.push({ doctor, place });
     if (!places.some(p => reach || p.trip.km <= NEARBY_KM)) continue;
+    // The clinic that earned the doctor this place in the list comes first.
+    const first = { nearest: p => p.trip.km, fee: p => p.fee }[filters.sort] ?? (p => p.slot?.order ?? 1e9);
+    places.sort((a, b) => first(a) - first(b));
     found.push({
       ...doctor,
       places,
@@ -124,6 +127,12 @@ function scoreRow(doctor) {
   row.append(percent, element('span', 'patients', `(${doctor.stories} patients)`));
   return row;
 }
+function feeLine(fee) {
+  const line = element('div', 'fee');
+  line.append(element('b', '', `₹${fee}`), ' Consultation fee');
+  return line;
+}
+
 function cardFor(doctor, onSelect, onTick) {
   const card = element('article', 'card');
   card.dataset.id = doctor.id;
@@ -150,6 +159,7 @@ function cardFor(doctor, onSelect, onTick) {
   const tabs = element('div', 'addresses');
   tabs.setAttribute('role', 'tablist');
   const block = element('div', 'place-block');
+  const when = element('div');         // the next free time, beside the booking button
 
   function showPlace(index) {
     const place = doctor.places[index];
@@ -157,15 +167,16 @@ function cardFor(doctor, onSelect, onTick) {
     block.replaceChildren(
       element('div', 'clinic', place.clinic.name),
       element('div', 'muted', `${place.clinic.area} · ${place.trip.km.toFixed(1)} km · about ${place.trip.minutes} min`),
-      element('div', 'fee', `₹${place.fee} Consultation fee at clinic`),
-      element('div', place.open ? 'next today' : 'next', slot ? `Next available: ${longDay(slot)}, ${slot.time}` : 'No slots this week')
+      feeLine(place.fee)
     );
+    when.className = place.open ? 'next today' : 'next';
+    when.replaceChildren(...(slot ? [element('small', '', 'Next available '), `${longDay(slot)}, ${slot.time}`] : ['No slots this week']));
     [...tabs.children].forEach((tab, i) => tab.setAttribute('aria-selected', String(i === index)));
   }
 
   if (several) {
     doctor.places.forEach((place, index) => {
-      const tab = element('button', 'address', `Address ${index + 1}`);
+      const tab = element('button', 'address', place.slot?.offset === 0 ? place.slot.time + ' today' : shortTime(place.slot));
       tab.type = 'button';
       tab.setAttribute('role', 'tab');
       tab.addEventListener('click', event => {
@@ -189,7 +200,7 @@ function cardFor(doctor, onSelect, onTick) {
   profile.type = book.type = 'button';
   const fee = element('small', 'web-only', 'No Booking Fee');   // as on Practo's website
   book.append(fee);
-  actions.append(profile, book);
+  actions.append(when, profile, book);
   card.append(actions);
 
   card.addEventListener('click', event => {
@@ -335,7 +346,7 @@ async function start() {
     const key = `${zoom.toFixed(2)} ${destination} ${isPhone()} ${[...ticked]}`;
     if (!changed && key === layout) return;
     layout = key;
-    const open = zoom >= CARD_ZOOM || !!destination;      // with a route there is only one marker
+    const open = zoom >= CARD_ZOOM || !!destination || ticked.size > 0;      // with a route there is only one marker
     for (const pin of pins.values()) pin.getElement().classList.toggle('open', open);
     if (open) chooseSides();
   }
@@ -772,7 +783,10 @@ async function start() {
   lift.observe($('panel'));
   lift.observe($('route-card'));
   lift.observe($('doctor-sheet'));
-  $('collapse').addEventListener('click', () => setCollapsed(!document.querySelector('.app').classList.contains('collapsed')));
+  $('collapse').addEventListener('click', () => {
+    setCollapsed(!document.querySelector('.app').classList.contains('collapsed'));
+    if (!away && !chosen) fitNearby();
+  });
   setUpViewSwitch(map, () => {
     filters.close();
     dropRoute();
@@ -829,7 +843,9 @@ let sheetSize = 'peek';
 
 function setSheet(size) {
   sheetSize = size;
-  $('panel').style.setProperty('--sheet', SHEET[size]);
+  // At full height the list stops just under the filters.
+  const full = `calc(100% - ${document.querySelector('header').offsetHeight + $('filters').offsetHeight}px)`;
+  $('panel').style.setProperty('--sheet', size === 'full' ? full : SHEET[size]);
   $('panel').dataset.size = size;
 }
 
@@ -847,10 +863,12 @@ function setUpSheet() {
   handle.addEventListener('pointermove', event => {
     if (startY === null || Math.abs(event.clientY - startY) < 6 && !dragged) return;
     dragged = true;
+    $('panel').classList.add('dragging');
     $('panel').style.setProperty('--sheet', `${Math.max(100, startHeight + (startY - event.clientY) / appScale())}px`);
   });
   handle.addEventListener('pointerup', () => {
     startY = null;
+    $('panel').classList.remove('dragging');
     if (!dragged) return;
     const share = $('panel').offsetHeight / document.querySelector('.app').offsetHeight;
     setSheet(share < 0.33 ? 'peek' : share < 0.68 ? 'half' : 'full');

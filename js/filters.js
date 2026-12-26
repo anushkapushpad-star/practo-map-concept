@@ -17,7 +17,7 @@ const OPTIONS = {
 };
 
 const QUICK = [['time', 'Time'], ['experience', 'Experience'], ['eta', 'ETA']];
-const CATEGORIES = [['sort', 'Sort by'], ['time', 'Time'], ['gender', 'Gender'], ['experience', 'Experience'], ['fee', 'Fees'], ['stories', 'Patient stories'], ['distance', 'Distance']];
+const CATEGORIES = [['sort', 'Sort by'], ['time', 'Time'], ['eta', 'ETA'], ['gender', 'Gender'], ['experience', 'Experience'], ['fee', 'Fees'], ['stories', 'Patient stories'], ['distance', 'Distance']];
 
 const dayName = offset => {
   if (offset < 2) return offset ? 'Tomorrow' : 'Today';
@@ -98,7 +98,8 @@ function createFilters(onChange) {
 
   function drawBar() {
     const quick = QUICK.map(([key, label]) => {
-      const button = chip(`${isSet(key, filters) ? choiceLabel(key, filters) : label} ▾`, isSet(key, filters), () => toggleMenu(key));
+      const button = chip(`${isSet(key, filters) ? choiceLabel(key, filters) : label}`, isSet(key, filters), () => toggleMenu(key));
+      button.insertAdjacentHTML('beforeend', '<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>');
       button.dataset.key = key;
       return button;
     });

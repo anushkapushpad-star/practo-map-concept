@@ -64,7 +64,7 @@ function createDoctorSheet({ onClinic, onRoute, onClose }) {
     body.append(
       element('div', 'clinic', clinic.name),
       element('div', 'muted', `${clinic.area} · ${trip.km.toFixed(1)} km · about ${trip.minutes} min`),
-      element('div', 'fee', `₹${fee} Consultation fee at clinic`)
+      feeLine(fee)
     );
     if (!several) body.append(element('div', place.open ? 'next today' : 'next', slot ? `Next available: ${longDay(slot)}, ${slot.time}` : 'No slots this week'));
 

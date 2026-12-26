@@ -1,6 +1,6 @@
 {
   "note": "All doctors and clinics are made up. Any likeness to real people or places of business is coincidental.",
-  "you": { "name": "Near Indiranagar Metro", "lat": 12.9784, "lng": 77.6408 },
+  "you": { "name": "Indiranagar", "lat": 12.9784, "lng": 77.6408 },
   "clinics": [
     { "id": "c01", "name": "Lantern Dental Studio", "area": "Indiranagar", "lat": 12.9699, "lng": 77.6403 },
     { "id": "c02", "name": "Blue Fern Dental", "area": "Defence Colony", "lat": 12.9746, "lng": 77.6450 },

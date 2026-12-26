@@ -19,8 +19,8 @@ function createRoute(map, onClear) {
       const layout = { 'line-cap': 'round', 'line-join': 'round' };
       map.addSource('route', { type: 'geojson', data });
       map.addLayer({ id: 'route-casing', type: 'line', source: 'route', layout, paint: { 'line-color': '#ffffff', 'line-width': 9 } });
-      map.addLayer({ id: 'route-road', type: 'line', source: 'route', layout, filter: ['==', ['get', 'estimate'], false], paint: { 'line-color': '#2d218e', 'line-width': 5 } });
-      map.addLayer({ id: 'route-guess', type: 'line', source: 'route', filter: ['==', ['get', 'estimate'], true], paint: { 'line-color': '#2d218e', 'line-width': 4, 'line-dasharray': [2, 2] } });
+      map.addLayer({ id: 'route-road', type: 'line', source: 'route', layout, filter: ['==', ['get', 'estimate'], false], paint: { 'line-color': '#28328c', 'line-width': 5 } });
+      map.addLayer({ id: 'route-guess', type: 'line', source: 'route', filter: ['==', ['get', 'estimate'], true], paint: { 'line-color': '#28328c', 'line-width': 4, 'line-dasharray': [2, 2] } });
     } else {
       map.getSource('route').setData(data);
     }

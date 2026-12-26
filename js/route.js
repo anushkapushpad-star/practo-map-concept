@@ -17,13 +17,34 @@ function createRoute(map, onClear) {
   function draw(data) {
     if (!map.getSource('route')) {
       const layout = { 'line-cap': 'round', 'line-join': 'round' };
-      map.addSource('route', { type: 'geojson', data });
+      map.addSource('route', { type: 'geojson', lineMetrics: true, data });
       map.addLayer({ id: 'route-casing', type: 'line', source: 'route', layout, paint: { 'line-color': '#ffffff', 'line-width': 9 } });
       map.addLayer({ id: 'route-road', type: 'line', source: 'route', layout, filter: ['==', ['get', 'estimate'], false], paint: { 'line-color': '#28328c', 'line-width': 5 } });
       map.addLayer({ id: 'route-guess', type: 'line', source: 'route', filter: ['==', ['get', 'estimate'], true], paint: { 'line-color': '#28328c', 'line-width': 4, 'line-dasharray': [2, 2] } });
     } else {
       map.getSource('route').setData(data);
     }
+  }
+
+  // The line runs from the person to the clinic. A straight-line estimate is dashed and appears at once.
+  let stopLine = () => {};
+  function runLine(estimate) {
+    stopLine();
+    const colours = { 'route-casing': '#ffffff', 'route-road': '#28328c' };
+    const show = share => {
+      for (const [layer, colour] of Object.entries(colours)) {
+        map.setPaintProperty(layer, 'line-gradient', share < 1
+          ? ['step', ['line-progress'], colour, Math.max(share, 0.0001), 'rgba(255, 255, 255, 0)'] : null);
+      }
+    };
+    if (estimate) show(1);
+    else stopLine = tween(500, EASE_IN_OUT, show);
+  }
+
+  // From the one line of "Finding the route" to the full card.
+  function growCardFrom(height) {
+    if (calm.matches) return;
+    card.animate([{ height: `${height}px`, overflow: 'hidden' }, { height: `${card.offsetHeight}px`, overflow: 'hidden' }], { duration: 240, easing: EASE_OUT });
   }
 
   async function lookUp(from, clinic) {
@@ -97,6 +118,8 @@ function createRoute(map, onClear) {
     const mine = ++latest;
     card.replaceChildren(element('div', 'muted', 'Finding the route…'));
     card.hidden = false;
+    const small = card.offsetHeight;
+    const since = performance.now();
     let result;
     try {
       result = await lookUp(from, clinic);
@@ -108,14 +131,17 @@ function createRoute(map, onClear) {
     const coordinates = result?.coordinates ?? [[from.lng, from.lat], [clinic.lng, clinic.lat]];
     const trip = result ? { km: result.km, minutes: trafficMinutes(result.km) } : estimate;
     draw(line(coordinates, !result));
+    runLine(!result);
     fillCard(clinic, from, trip.km, travelModes(from, clinic, trip.km, lines),
       result ? 'Typical times, not live. The line is the road route.' : 'Route unavailable. This is an estimate from the straight line.');
     frame(coordinates);
+    if (performance.now() - since > 50) growCardFrom(small);     // a remembered route never showed the small card
     return result ? trip : null;
   }
 
   function clear() {
     latest += 1;
+    stopLine();
     card.hidden = true;
     map.getSource('route')?.setData({ type: 'FeatureCollection', features: [] });
     onClear();

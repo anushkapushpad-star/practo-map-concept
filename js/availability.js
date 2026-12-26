@@ -1,14 +1,14 @@
 // Works out when a doctor is next free, and roughly how far a clinic is.
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-// The current time in India, read with the getUTC... methods.
-// For testing, add ?now=2026-12-23T14:00 to the page address.
+// The app does not follow the real time. It is always this Wednesday afternoon, so that every visit
+// shows a mix of doctors who are free today and later. Read it with the getUTC... methods.
+// To see another time, add for example ?now=2026-12-26T20:30 to the page address.
+const DEMO_TIME = '2026-12-23T14:00';
 function indiaNow() {
-  const test = new URLSearchParams(location.search).get('now');
-  const date = test ? new Date(`${test}Z`) : null;
-  return date && !Number.isNaN(date.getTime()) ? date : new Date(Date.now() + 330 * 60000);
+  const asked = new Date(`${new URLSearchParams(location.search).get('now')}Z`);
+  return Number.isNaN(asked.getTime()) ? new Date(`${DEMO_TIME}Z`) : asked;
 }
-
 const toMinutes = text => Number(text.slice(0, 2)) * 60 + Number(text.slice(3));
 
 function clock(minutes) {
@@ -17,20 +17,31 @@ function clock(minutes) {
   return `${hour % 12 || 12}${rest ? `:${String(rest).padStart(2, '0')}` : ''} ${hour < 12 ? 'AM' : 'PM'}`;
 }
 
-// The first half-hour slot from now, looking up to a week ahead.
+const SLOT = 15;              // minutes between appointments
+
+// Made-up bookings: about two in three times are already taken, so that doctors are not all free at once.
+// The same clinic, day and time always give the same answer.
+function isTaken(clinic, day, minutes) {
+  let mix = 7;
+  for (const letter of `${clinic}${day}${minutes}`) mix = Math.imul(mix ^ letter.charCodeAt(0), 16777619);
+  mix = Math.imul(mix ^ (mix >>> 15), 2246822507);
+  return ((mix ^ (mix >>> 13)) >>> 0) % 3 !== 0;
+}
+
+// The first free time from now at one of a doctor's clinics, looking up to a week ahead.
 // "window" narrows it to certain days (first to last) and hours (from to to).
-function nextSlot(schedule, now, window = { first: 0, last: 7, from: 0, to: 1440 }) {
-  const nowMinutes = Math.ceil((now.getUTCHours() * 60 + now.getUTCMinutes()) / 30) * 30;
+function nextSlot({ clinic, schedule }, now, window = { first: 0, last: 7, from: 0, to: 1440 }) {
+  const nowMinutes = Math.ceil((now.getUTCHours() * 60 + now.getUTCMinutes()) / SLOT) * SLOT;
   for (let offset = window.first; offset <= window.last; offset += 1) {
     const day = DAY_NAMES[(now.getUTCDay() + offset) % 7];
-    const starts = schedule
-      .filter(s => s.days.includes(day))
-      .map(s => ({
-        start: Math.max(toMinutes(s.from), window.from, offset === 0 ? nowMinutes : 0),
-        end: Math.min(toMinutes(s.to), window.to)
-      }))
-      .filter(s => s.start < s.end)
-      .map(s => s.start);
+    const starts = [];
+    for (const session of schedule.filter(s => s.days.includes(day))) {
+      const last = toMinutes(session.to) - SLOT;      // always free, so a clinic that is still open has a time
+      const end = Math.min(last, window.to - SLOT);
+      let minutes = Math.max(toMinutes(session.from), window.from, offset === 0 ? nowMinutes : 0);
+      while (minutes < end && minutes !== last && isTaken(clinic, day, minutes)) minutes += SLOT;
+      if (minutes <= end && (minutes === last || !isTaken(clinic, day, minutes))) starts.push(minutes);
+    }
     if (starts.length) {
       const minutes = Math.min(...starts);
       const order = offset * 1440 + minutes;

@@ -72,41 +72,41 @@
   "doctors": [
     { "id": "d01", "name": "Dr. Aditi Rao", "speciality": "Dentist", "gender": "Female", "experience": 12, "rating": 4.8, "recommend": 98, "stories": 320, "practices": [
       { "clinic": "c01", "fee": 400, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri"], "from": "09:00", "to": "13:00" } ] },
-      { "clinic": "c04", "fee": 500, "schedule": [ { "days": ["Mon","Wed","Fri"], "from": "17:00", "to": "20:00" }, { "days": ["Sat"], "from": "10:00", "to": "14:00" } ] } ] },
+      { "clinic": "c04", "fee": 500, "schedule": [ { "days": ["Mon","Wed","Fri","Sat"], "from": "17:00", "to": "21:30" }, { "days": ["Sat"], "from": "10:00", "to": "14:00" } ] } ] },
     { "id": "d02", "name": "Dr. Karan Bhat", "speciality": "Dentist", "gender": "Male", "experience": 8, "rating": 4.5, "recommend": 93, "stories": 140, "practices": [
-      { "clinic": "c02", "fee": 350, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat"], "from": "14:00", "to": "20:00" } ] } ] },
+      { "clinic": "c02", "fee": 350, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], "from": "14:00", "to": "21:30" } ] } ] },
     { "id": "d03", "name": "Dr. Meera Iyer", "speciality": "Dentist", "gender": "Female", "experience": 18, "rating": 4.9, "recommend": 99, "stories": 610, "practices": [
       { "clinic": "c03", "fee": 600, "schedule": [ { "days": ["Tue","Thu","Sat"], "from": "10:00", "to": "14:00" } ] },
       { "clinic": "c06", "fee": 700, "schedule": [ { "days": ["Mon","Wed","Fri"], "from": "15:00", "to": "19:00" } ] },
-      { "clinic": "c25", "fee": 700, "schedule": [ { "days": ["Tue","Thu"], "from": "17:00", "to": "21:00" } ] } ] },
+      { "clinic": "c25", "fee": 700, "schedule": [ { "days": ["Tue","Thu","Sat"], "from": "17:00", "to": "22:00" } ] } ] },
     { "id": "d04", "name": "Dr. Sameer Khan", "speciality": "Dentist", "gender": "Male", "experience": 5, "rating": 4.3, "recommend": 89, "stories": 65, "practices": [
       { "clinic": "c05", "fee": 300, "schedule": [ { "days": ["Mon","Tue","Thu","Fri","Sat"], "from": "09:30", "to": "17:30" } ] } ] },
     { "id": "d05", "name": "Dr. Nisha Menon", "speciality": "Dentist", "gender": "Female", "experience": 10, "rating": 4.6, "recommend": 95, "stories": 210, "practices": [
-      { "clinic": "c07", "fee": 400, "schedule": [ { "days": ["Wed","Thu","Fri","Sat","Sun"], "from": "11:00", "to": "19:00" } ] } ] },
+      { "clinic": "c07", "fee": 400, "schedule": [ { "days": ["Wed","Thu","Fri","Sat","Sun"], "from": "11:00", "to": "22:00" } ] } ] },
     { "id": "d06", "name": "Dr. Vivek Shenoy", "speciality": "Dentist", "gender": "Male", "experience": 22, "rating": 4.7, "recommend": 96, "stories": 480, "practices": [
-      { "clinic": "c08", "fee": 500, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri"], "from": "18:00", "to": "21:30" }, { "days": ["Sun"], "from": "10:00", "to": "13:00" } ] } ] },
+      { "clinic": "c08", "fee": 500, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], "from": "18:00", "to": "24:00" }, { "days": ["Sun"], "from": "10:00", "to": "13:00" } ] } ] },
 
     { "id": "d07", "name": "Dr. Ananya Sen", "speciality": "Skin Specialist", "gender": "Female", "experience": 14, "rating": 4.9, "recommend": 99, "stories": 530, "practices": [
       { "clinic": "c09", "fee": 700, "schedule": [ { "days": ["Mon","Wed","Fri"], "from": "10:00", "to": "14:00" } ] },
       { "clinic": "c12", "fee": 600, "schedule": [ { "days": ["Tue","Thu","Sat"], "from": "16:00", "to": "20:00" }, { "days": ["Wed"], "from": "17:00", "to": "20:00" } ] } ] },
     { "id": "d08", "name": "Dr. Rohit Kulkarni", "speciality": "Skin Specialist", "gender": "Male", "experience": 9, "rating": 4.4, "recommend": 91, "stories": 120, "practices": [
-      { "clinic": "c10", "fee": 500, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat"], "from": "11:00", "to": "15:00" } ] } ] },
+      { "clinic": "c10", "fee": 500, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat"], "from": "11:00", "to": "15:00" }, { "days": ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], "from": "18:00", "to": "24:00" } ] } ] },
     { "id": "d09", "name": "Dr. Farah Ahmed", "speciality": "Skin Specialist", "gender": "Female", "experience": 11, "rating": 4.7, "recommend": 96, "stories": 260, "practices": [
       { "clinic": "c11", "fee": 650, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri"], "from": "15:00", "to": "20:30" } ] },
       { "clinic": "c13", "fee": 550, "schedule": [ { "days": ["Sat","Sun"], "from": "10:00", "to": "16:00" } ] } ] },
     { "id": "d10", "name": "Dr. Arjun Pillai", "speciality": "Skin Specialist", "gender": "Male", "experience": 6, "rating": 4.2, "recommend": 87, "stories": 70, "practices": [
-      { "clinic": "c14", "fee": 400, "schedule": [ { "days": ["Mon","Wed","Thu","Fri","Sat"], "from": "09:00", "to": "12:00" }, { "days": ["Mon","Wed","Thu","Fri","Sat"], "from": "17:00", "to": "20:00" } ] } ] },
+      { "clinic": "c14", "fee": 400, "schedule": [ { "days": ["Mon","Wed","Thu","Fri","Sat"], "from": "09:00", "to": "12:00" }, { "days": ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], "from": "17:00", "to": "21:00" } ] } ] },
     { "id": "d11", "name": "Dr. Lakshmi Narayan", "speciality": "Skin Specialist", "gender": "Female", "experience": 25, "rating": 4.8, "recommend": 98, "stories": 720, "practices": [
       { "clinic": "c15", "fee": 900, "schedule": [ { "days": ["Tue","Thu"], "from": "09:00", "to": "13:00" } ] },
       { "clinic": "c26", "fee": 800, "schedule": [ { "days": ["Mon","Wed","Fri"], "from": "16:00", "to": "19:00" } ] } ] },
     { "id": "d12", "name": "Dr. Dev Malhotra", "speciality": "Skin Specialist", "gender": "Male", "experience": 15, "rating": 4.6, "recommend": 95, "stories": 310, "practices": [
-      { "clinic": "c16", "fee": 550, "schedule": [ { "days": ["Mon","Tue","Wed","Fri","Sat","Sun"], "from": "12:00", "to": "18:00" } ] } ] },
+      { "clinic": "c16", "fee": 550, "schedule": [ { "days": ["Mon","Tue","Wed","Fri","Sat","Sun"], "from": "12:00", "to": "22:00" } ] } ] },
 
     { "id": "d13", "name": "Dr. Priya Hegde", "speciality": "General Physician", "gender": "Female", "experience": 13, "rating": 4.7, "recommend": 96, "stories": 410, "practices": [
       { "clinic": "c17", "fee": 500, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat"], "from": "09:00", "to": "13:00" } ] },
-      { "clinic": "c19", "fee": 500, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri"], "from": "17:00", "to": "20:00" } ] } ] },
+      { "clinic": "c19", "fee": 500, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], "from": "17:00", "to": "21:30" } ] } ] },
     { "id": "d14", "name": "Dr. Imran Sheikh", "speciality": "General Physician", "gender": "Male", "experience": 7, "rating": 4.4, "recommend": 91, "stories": 95, "practices": [
-      { "clinic": "c18", "fee": 300, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], "from": "14:00", "to": "22:00" } ] } ] },
+      { "clinic": "c18", "fee": 300, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], "from": "14:00", "to": "24:00" } ] } ] },
     { "id": "d15", "name": "Dr. Kavya Reddy", "speciality": "General Physician", "gender": "Female", "experience": 9, "rating": 4.6, "recommend": 95, "stories": 180, "practices": [
       { "clinic": "c20", "fee": 450, "schedule": [ { "days": ["Mon","Wed","Fri","Sat"], "from": "10:00", "to": "18:00" } ] },
       { "clinic": "c23", "fee": 400, "schedule": [ { "days": ["Tue","Thu"], "from": "10:00", "to": "16:00" } ] } ] },
@@ -115,76 +115,76 @@
     { "id": "d17", "name": "Dr. Ritu Sharma", "speciality": "General Physician", "gender": "Female", "experience": 4, "rating": 4.1, "recommend": 85, "stories": 40, "practices": [
       { "clinic": "c22", "fee": 250, "schedule": [ { "days": ["Mon","Tue","Thu","Fri","Sat","Sun"], "from": "11:00", "to": "17:00" } ] } ] },
     { "id": "d18", "name": "Dr. Nikhil Jain", "speciality": "General Physician", "gender": "Male", "experience": 16, "rating": 4.5, "recommend": 93, "stories": 230, "practices": [
-      { "clinic": "c24", "fee": 450, "schedule": [ { "days": ["Tue","Wed","Thu","Fri","Sat"], "from": "16:00", "to": "21:00" } ] } ] },
+      { "clinic": "c24", "fee": 450, "schedule": [ { "days": ["Tue","Wed","Thu","Fri","Sat"], "from": "16:00", "to": "22:00" } ] } ] },
 
     { "id": "d19", "name": "Dr. Sneha Kamat", "speciality": "Dentist", "gender": "Female", "experience": 22, "rating": 4.6, "recommend": 97, "stories": 363, "practices": [
       { "clinic": "c27", "fee": 450, "schedule": [ { "days": ["Tue","Thu","Sat"], "from": "17:00", "to": "21:00" } ] },
       { "clinic": "c28", "fee": 600, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri"], "from": "16:00", "to": "20:00" } ] } ] },
     { "id": "d20", "name": "Dr. Rahul Nair", "speciality": "Dentist", "gender": "Male", "experience": 6, "rating": 4.6, "recommend": 88, "stories": 460, "practices": [
-      { "clinic": "c29", "fee": 750, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri"], "from": "16:00", "to": "20:00" } ] } ] },
+      { "clinic": "c29", "fee": 750, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], "from": "16:00", "to": "23:00" } ] } ] },
     { "id": "d21", "name": "Dr. Divya Shetty", "speciality": "Skin Specialist", "gender": "Female", "experience": 13, "rating": 4.6, "recommend": 93, "stories": 557, "practices": [
       { "clinic": "c30", "fee": 900, "schedule": [ { "days": ["Mon","Wed","Fri","Sun"], "from": "11:00", "to": "18:00" } ] },
       { "clinic": "c31", "fee": 400, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat"], "from": "10:00", "to": "14:00" } ] } ] },
     { "id": "d22", "name": "Dr. Manoj Prabhu", "speciality": "Skin Specialist", "gender": "Male", "experience": 20, "rating": 4.6, "recommend": 98, "stories": 654, "practices": [
-      { "clinic": "c32", "fee": 550, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat"], "from": "10:00", "to": "14:00" } ] } ] },
+      { "clinic": "c32", "fee": 550, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat"], "from": "10:00", "to": "14:00" }, { "days": ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], "from": "17:00", "to": "22:00" } ] } ] },
     { "id": "d23", "name": "Dr. Ishita Das", "speciality": "General Physician", "gender": "Female", "experience": 4, "rating": 4.6, "recommend": 89, "stories": 751, "practices": [
-      { "clinic": "c33", "fee": 700, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri"], "from": "16:00", "to": "20:00" } ] } ] },
+      { "clinic": "c33", "fee": 700, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], "from": "16:00", "to": "23:00" } ] } ] },
     { "id": "d24", "name": "Dr. Vikram Joshi", "speciality": "General Physician", "gender": "Male", "experience": 11, "rating": 4.6, "recommend": 94, "stories": 88, "practices": [
       { "clinic": "c34", "fee": 850, "schedule": [ { "days": ["Mon","Wed","Fri","Sun"], "from": "11:00", "to": "18:00" } ] } ] },
     { "id": "d25", "name": "Dr. Anjali Pai", "speciality": "Dentist", "gender": "Female", "experience": 18, "rating": 4.6, "recommend": 99, "stories": 185, "practices": [
       { "clinic": "c35", "fee": 350, "schedule": [ { "days": ["Tue","Thu","Sat"], "from": "17:00", "to": "21:00" } ] },
       { "clinic": "c36", "fee": 500, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri"], "from": "16:00", "to": "20:00" } ] } ] },
     { "id": "d26", "name": "Dr. Harish Murthy", "speciality": "Dentist", "gender": "Male", "experience": 25, "rating": 4.6, "recommend": 90, "stories": 282, "practices": [
-      { "clinic": "c37", "fee": 650, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri"], "from": "16:00", "to": "20:00" } ] } ] },
+      { "clinic": "c37", "fee": 650, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], "from": "16:00", "to": "21:30" } ] } ] },
     { "id": "d27", "name": "Dr. Tara Fernandes", "speciality": "Skin Specialist", "gender": "Female", "experience": 9, "rating": 4.6, "recommend": 95, "stories": 379, "practices": [
       { "clinic": "c38", "fee": 800, "schedule": [ { "days": ["Mon","Wed","Fri","Sun"], "from": "11:00", "to": "18:00" } ] },
       { "clinic": "c39", "fee": 300, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat"], "from": "10:00", "to": "14:00" } ] } ] },
     { "id": "d28", "name": "Dr. Aman Verma", "speciality": "Skin Specialist", "gender": "Male", "experience": 16, "rating": 4.6, "recommend": 86, "stories": 476, "practices": [
-      { "clinic": "c40", "fee": 450, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat"], "from": "10:00", "to": "14:00" } ] } ] },
+      { "clinic": "c40", "fee": 450, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat"], "from": "10:00", "to": "14:00" }, { "days": ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], "from": "17:00", "to": "23:00" } ] } ] },
     { "id": "d29", "name": "Dr. Pooja Nambiar", "speciality": "General Physician", "gender": "Female", "experience": 23, "rating": 4.6, "recommend": 91, "stories": 573, "practices": [
-      { "clinic": "c41", "fee": 600, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri"], "from": "16:00", "to": "20:00" } ] } ] },
+      { "clinic": "c41", "fee": 600, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], "from": "16:00", "to": "23:00" } ] } ] },
     { "id": "d30", "name": "Dr. Kiran Acharya", "speciality": "General Physician", "gender": "Male", "experience": 7, "rating": 4.6, "recommend": 96, "stories": 670, "practices": [
       { "clinic": "c42", "fee": 750, "schedule": [ { "days": ["Mon","Wed","Fri","Sun"], "from": "11:00", "to": "18:00" } ] } ] },
     { "id": "d31", "name": "Dr. Revathi Krishnan", "speciality": "Dentist", "gender": "Female", "experience": 14, "rating": 4.6, "recommend": 87, "stories": 767, "practices": [
       { "clinic": "c43", "fee": 900, "schedule": [ { "days": ["Tue","Thu","Sat"], "from": "17:00", "to": "21:00" } ] },
       { "clinic": "c44", "fee": 400, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri"], "from": "16:00", "to": "20:00" } ] } ] },
     { "id": "d32", "name": "Dr. Naveen Rao", "speciality": "Dentist", "gender": "Male", "experience": 21, "rating": 4.6, "recommend": 92, "stories": 104, "practices": [
-      { "clinic": "c45", "fee": 550, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri"], "from": "16:00", "to": "20:00" } ] } ] },
+      { "clinic": "c45", "fee": 550, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], "from": "16:00", "to": "23:00" } ] } ] },
     { "id": "d33", "name": "Dr. Shalini Gupta", "speciality": "Skin Specialist", "gender": "Female", "experience": 5, "rating": 4.6, "recommend": 97, "stories": 201, "practices": [
       { "clinic": "c46", "fee": 700, "schedule": [ { "days": ["Mon","Wed","Fri","Sun"], "from": "11:00", "to": "18:00" } ] },
       { "clinic": "c47", "fee": 850, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat"], "from": "10:00", "to": "14:00" } ] } ] },
     { "id": "d34", "name": "Dr. Faisal Mirza", "speciality": "Skin Specialist", "gender": "Male", "experience": 12, "rating": 4.6, "recommend": 88, "stories": 298, "practices": [
-      { "clinic": "c48", "fee": 350, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat"], "from": "10:00", "to": "14:00" } ] } ] },
+      { "clinic": "c48", "fee": 350, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat"], "from": "10:00", "to": "14:00" }, { "days": ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], "from": "17:00", "to": "23:00" } ] } ] },
     { "id": "d35", "name": "Dr. Deepa Hegde", "speciality": "General Physician", "gender": "Female", "experience": 19, "rating": 4.6, "recommend": 93, "stories": 395, "practices": [
-      { "clinic": "c49", "fee": 500, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri"], "from": "16:00", "to": "20:00" } ] } ] },
+      { "clinic": "c49", "fee": 500, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], "from": "16:00", "to": "22:00" } ] } ] },
     { "id": "d36", "name": "Dr. Rohan Bose", "speciality": "General Physician", "gender": "Male", "experience": 26, "rating": 4.6, "recommend": 98, "stories": 492, "practices": [
       { "clinic": "c50", "fee": 650, "schedule": [ { "days": ["Mon","Wed","Fri","Sun"], "from": "11:00", "to": "18:00" } ] } ] },
     { "id": "d37", "name": "Dr. Madhuri Kini", "speciality": "Dentist", "gender": "Female", "experience": 10, "rating": 4.6, "recommend": 89, "stories": 589, "practices": [
       { "clinic": "c51", "fee": 800, "schedule": [ { "days": ["Tue","Thu","Sat"], "from": "17:00", "to": "21:00" } ] },
       { "clinic": "c52", "fee": 300, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri"], "from": "16:00", "to": "20:00" } ] } ] },
     { "id": "d38", "name": "Dr. Sanjay Pillai", "speciality": "Dentist", "gender": "Male", "experience": 17, "rating": 4.6, "recommend": 94, "stories": 686, "practices": [
-      { "clinic": "c53", "fee": 450, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri"], "from": "16:00", "to": "20:00" } ] } ] },
+      { "clinic": "c53", "fee": 450, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], "from": "16:00", "to": "23:00" } ] } ] },
     { "id": "d39", "name": "Dr. Neha Kapoor", "speciality": "Skin Specialist", "gender": "Female", "experience": 24, "rating": 4.6, "recommend": 99, "stories": 783, "practices": [
       { "clinic": "c54", "fee": 600, "schedule": [ { "days": ["Mon","Wed","Fri","Sun"], "from": "11:00", "to": "18:00" } ] },
       { "clinic": "c55", "fee": 750, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat"], "from": "10:00", "to": "14:00" } ] } ] },
     { "id": "d40", "name": "Dr. Ajay Shenoy", "speciality": "Skin Specialist", "gender": "Male", "experience": 8, "rating": 4.6, "recommend": 90, "stories": 120, "practices": [
-      { "clinic": "c56", "fee": 900, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat"], "from": "10:00", "to": "14:00" } ] } ] },
+      { "clinic": "c56", "fee": 900, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat"], "from": "10:00", "to": "14:00" }, { "days": ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], "from": "17:00", "to": "22:00" } ] } ] },
     { "id": "d41", "name": "Dr. Swati Bhat", "speciality": "General Physician", "gender": "Female", "experience": 15, "rating": 4.6, "recommend": 95, "stories": 217, "practices": [
-      { "clinic": "c57", "fee": 400, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri"], "from": "16:00", "to": "20:00" } ] } ] },
+      { "clinic": "c57", "fee": 400, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], "from": "16:00", "to": "23:00" } ] } ] },
     { "id": "d42", "name": "Dr. Gautam Iyer", "speciality": "General Physician", "gender": "Male", "experience": 22, "rating": 4.6, "recommend": 86, "stories": 314, "practices": [
       { "clinic": "c58", "fee": 550, "schedule": [ { "days": ["Mon","Wed","Fri","Sun"], "from": "11:00", "to": "18:00" } ] } ] },
     { "id": "d43", "name": "Dr. Lavanya Reddy", "speciality": "Dentist", "gender": "Female", "experience": 6, "rating": 4.6, "recommend": 91, "stories": 411, "practices": [
       { "clinic": "c59", "fee": 700, "schedule": [ { "days": ["Tue","Thu","Sat"], "from": "17:00", "to": "21:00" } ] },
       { "clinic": "c60", "fee": 850, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri"], "from": "16:00", "to": "20:00" } ] } ] },
     { "id": "d44", "name": "Dr. Prakash Menon", "speciality": "Dentist", "gender": "Male", "experience": 13, "rating": 4.6, "recommend": 96, "stories": 508, "practices": [
-      { "clinic": "c61", "fee": 350, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri"], "from": "16:00", "to": "20:00" } ] } ] },
+      { "clinic": "c61", "fee": 350, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], "from": "16:00", "to": "23:00" } ] } ] },
     { "id": "d45", "name": "Dr. Ritika Sen", "speciality": "Skin Specialist", "gender": "Female", "experience": 20, "rating": 4.6, "recommend": 87, "stories": 605, "practices": [
       { "clinic": "c62", "fee": 500, "schedule": [ { "days": ["Mon","Wed","Fri","Sun"], "from": "11:00", "to": "18:00" } ] },
       { "clinic": "c63", "fee": 650, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat"], "from": "10:00", "to": "14:00" } ] } ] },
     { "id": "d46", "name": "Dr. Zubin Daruwala", "speciality": "Skin Specialist", "gender": "Male", "experience": 4, "rating": 4.6, "recommend": 92, "stories": 702, "practices": [
-      { "clinic": "c64", "fee": 800, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat"], "from": "10:00", "to": "14:00" } ] } ] },
+      { "clinic": "c64", "fee": 800, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat"], "from": "10:00", "to": "14:00" }, { "days": ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], "from": "17:00", "to": "23:00" } ] } ] },
     { "id": "d47", "name": "Dr. Aparna Kulkarni", "speciality": "General Physician", "gender": "Female", "experience": 11, "rating": 4.6, "recommend": 97, "stories": 799, "practices": [
-      { "clinic": "c65", "fee": 300, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri"], "from": "16:00", "to": "20:00" } ] } ] },
+      { "clinic": "c65", "fee": 300, "schedule": [ { "days": ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], "from": "16:00", "to": "21:30" } ] } ] },
     { "id": "d48", "name": "Dr. Yusuf Ali", "speciality": "General Physician", "gender": "Male", "experience": 18, "rating": 4.6, "recommend": 88, "stories": 136, "practices": [
       { "clinic": "c66", "fee": 450, "schedule": [ { "days": ["Mon","Wed","Fri","Sun"], "from": "11:00", "to": "18:00" } ] } ] }
   ]

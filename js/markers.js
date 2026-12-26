@@ -110,7 +110,7 @@ function markerButton(clinic, doctor, slot, state) {
 function clusterButton(count, today, source) {
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = `cluster ${source}`;
+  button.className = `cluster ${source}${today || source === 'outside' ? '' : ' later'}`;
   const free = today && source !== 'outside' ? `<small>${today} free today</small>` : '';
   button.innerHTML = `<span class="cluster-body"><b>${count}</b><span>clinics${free}</span></span>`;
   button.setAttribute('aria-label', `${count} clinics${free ? `, ${today} free today` : ''}, zoom in`);
@@ -118,6 +118,32 @@ function clusterButton(count, today, source) {
 }
 // New markers ease out from the cluster they came from, or grow in place.
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+// The same curves as in styles.css.
+const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
+const EASE_IN_OUT = 'cubic-bezier(0.77, 0, 0.175, 1)';
+
+// Calls step(0 to 1) on every frame, for things drawn on the map itself. Returns a function that stops it.
+function tween(duration, easing, step) {
+  if (calm.matches) {
+    step(1);
+    return () => {};
+  }
+  const effect = new KeyframeEffect(null, null, { duration, easing, fill: 'forwards' });
+  const clock = new Animation(effect);
+  clock.play();
+  let frame = 0;
+  const tick = () => {
+    const done = clock.playState === 'finished';
+    step(done ? 1 : effect.getComputedTiming().progress ?? 0);
+    if (!done) frame = requestAnimationFrame(tick);
+  };
+  tick();
+  return () => {
+    cancelAnimationFrame(frame);
+    clock.cancel();
+  };
+}
+const fadeIn = node => node.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
 function animateIn(marker, from) {
   if (calm.matches) return;
   const start = from ? `translate(${from.x}px, ${from.y}px) scale(.5)` : 'scale(.7)';

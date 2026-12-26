@@ -2,6 +2,7 @@
 :root {
   --navy: #28328c; --navy-light: #434ea2; --navy-tint: #eef0ff; --blue-tint: #e8faff; --blue: #199fd9; --green: #00a500; --later: #dfe2fb;
   --text: #414146; --text-muted: #787887; --surface: #fff; --border: #f0f0f5; --border-strong: #dcdcdc; --outline: #e6e6ec; --note: #fff8e6;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --radius-md: 12px; --radius-lg: 16px; --radius-pill: 999px;
   --shadow-pin: 0 4px 8px rgba(0, 0, 0, .18);
   --shadow-card: 0 1px 2px 1px rgba(109, 109, 109, .14);
@@ -37,7 +38,9 @@ main { position: relative; flex: 1; min-height: 0; }
 .compare:disabled { opacity: .5; cursor: default; }
 /* Compare mode: a checkbox on every card */
 .tick { display: none; flex: none; align-self: flex-start; width: 22px; height: 22px; margin: 0 0 0 auto; -webkit-appearance: none; appearance: none; border: 2px solid var(--navy); border-radius: 4px; background: var(--surface); cursor: pointer; }
-.tick:checked { background: var(--navy) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5l3.5 3.5L14 5.5'/%3E%3C/svg%3E") center / 18px no-repeat; }
+.tick:checked { background: var(--navy); }
+.tick::after { content: ""; display: block; width: 18px; height: 18px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5l3.5 3.5L14 5.5'/%3E%3C/svg%3E") center / 18px no-repeat; opacity: 0; transform: scale(.95); }
+.tick:checked::after { opacity: 1; transform: none; }
 .tick:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .list.comparing .tick { display: block; }
 .panel-head h1 { margin: 0; font-size: 20px; }
@@ -57,8 +60,9 @@ main { position: relative; flex: 1; min-height: 0; }
 .patients { color: var(--text-muted); font-size: 12px; }
 /* Address tabs for a doctor with several clinics */
 .addresses { display: flex; gap: 8px; margin-top: 8px; overflow-x: auto; }
-.address { flex: none; height: 36px; padding: 0 12px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--text-muted); font-size: 12px; cursor: pointer; }
-.address[aria-selected="true"] { border-bottom-color: var(--navy); color: var(--navy); }
+.address { flex: none; height: 36px; padding: 0 12px; border: 0; background: none; color: var(--text-muted); font-size: 12px; cursor: pointer; position: relative; }
+.address[aria-selected="true"] { color: var(--navy); }
+.address[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--navy); transform-origin: 0 0; }
 .muted { color: var(--text-muted); font-size: 12px; }
 .place-block { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
 .clinic, .fee { font-weight: 700; }
@@ -117,7 +121,7 @@ body.web .collapse { position: absolute; z-index: 290; left: 0; top: 50%; displa
 body.web .collapsed header, body.web .collapsed .panel, body.web .collapsed .all-filters { visibility: hidden; transition: visibility 0s .34s; }
 @media (prefers-reduced-motion: reduce) {
   body.web .app, .collapse svg, .mk svg { transition: none; }
-  .mk svg, .doctor-sheet { animation: none !important; }
+  .mk svg { animation: none !important; }
 }
 
 /* On a wide screen the mobile view sits in a phone frame */
@@ -185,7 +189,7 @@ body.web .mk.open .mk-wide, body.phone .mk.open .mk-pill { display: block; anima
 .mk-more { fill: var(--text); font-size: 12px; }
 /* Joins the cards of one doctor's clinics */
 .links { position: absolute; z-index: 85; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.links path { fill: none; stroke: var(--navy-light); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.links path { fill: none; stroke: var(--navy-light); stroke-width: 2; stroke-dasharray: 6 5; }
 /* Solid: free today. Light blue-purple: tomorrow or later. Grey: outside the ETA or distance filter */
 .mk.later .mk-thumb { fill: var(--later); }
 .mk.later .mk-strip { fill: var(--later); }
@@ -211,8 +215,10 @@ body.web .reach-label { border-radius: 4px; }
 /* Clusters: several clinics close together. Corners match the thumbs-up shape */
 .cluster { padding: 0; border: 0; background: none; cursor: pointer; z-index: 150; --tone: var(--navy); }
 .cluster.outside { z-index: 95; --tone: #787887; }
+.cluster.later:not(.faded) { --tone: var(--later); }   /* nobody in it is free today */
 .cluster-body { display: flex; align-items: center; gap: 8px; height: 46px; padding: 5px 12px 5px 5px; border-radius: 10px; background: var(--surface); box-shadow: var(--shadow-pin); color: var(--text); font-size: 13px; line-height: 16px; text-align: left; white-space: nowrap; }
 .cluster b { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 7px; background: var(--tone); color: var(--surface); font-size: 16px; }
+.cluster.later:not(.faded) b { color: var(--navy-light); }
 .cluster small { display: block; color: var(--green); font-size: 12px; font-weight: 700; }
 .cluster.hovered { z-index: 210; }
 .cluster.hovered .cluster-body { outline: 4px solid rgba(25, 159, 217, .5); }
@@ -395,7 +401,7 @@ body.phone .filters .chip { padding: 0 11px; }
 .card-actions .next small { font-size: 12px; font-weight: 400; color: var(--text-muted); }
 body.web .card { grid-template-columns: minmax(0, 1fr) 152px; }
 body.web .addresses { grid-area: 2 / 1 / 3 / 2; }
-body.web .address { padding-left: 8px; padding-right: 8px; }
+body.web .address { padding-left: 4px; padding-right: 4px; }
 body.web .card .card-actions { grid-area: 1 / 2 / 4 / 3; flex-wrap: nowrap; }
 body.web .card-actions .next { order: 1; flex: none; font-size: 13px; line-height: 16px; text-align: center; }
 body.web .card-actions .next small { display: block; }
@@ -404,6 +410,28 @@ body.web .card-actions .next small { display: block; }
 .list.comparing .card:has(.tick:checked) { border-color: var(--navy); background: var(--navy-tint); }
 .list.comparing .card:has(.tick:checked) :is(.avatar, .btn.secondary) { background: var(--surface); }
 
+/* The mobile doctor card slides away from wherever it is. It stays drawn until it is gone */
+body.phone .doctor-sheet { transition: translate .22s var(--ease-drawer), display .22s allow-discrete; }
+body.phone .doctor-sheet[hidden] { translate: 0 100%; pointer-events: none; }
+body.phone .doctor-sheet.dragging { transition: none; }
+
+/* Compare: boxes, ticks and tints ease in */
+@keyframes tick-in { from { opacity: 0; transform: scale(.95); } }
+.list.comparing .tick { animation: tick-in .16s var(--ease-out); }
+.tick, .tick::after, .list.comparing .card, .list.comparing .avatar { transition: background-color .16s var(--ease-out), border-color .16s var(--ease-out), opacity .16s var(--ease-out), transform .16s var(--ease-out); }
+
+/* Markers and groups give a little when pressed. "scale" leaves their own transform alone */
+.mk svg { transition: transform .16s ease-out, scale .12s var(--ease-out); }
+.cluster-body { transition: scale .12s var(--ease-out); }
+.mk:active svg, .cluster:active .cluster-body { scale: .97; }
+
+/* For people who ask for less motion: short fades, and nothing moves */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  @keyframes drop-in { from { opacity: 0; } }
+  @keyframes rise-in { from { opacity: 0; } }
+  @keyframes slide-up { from { opacity: 0; } }
+  @keyframes tick-in { from { opacity: 0; } }
+  *, *::before, *::after { transition-property: opacity, color, background-color, border-color, fill !important; }
+  .btn:active, .chip:active, .pill:active, .time:active { transform: none; }
+  .mk:active svg, .cluster:active .cluster-body { scale: none; }
 }

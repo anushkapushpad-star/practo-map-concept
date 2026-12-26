@@ -42,8 +42,8 @@ function findDoctors(doctors, clinics, you, speciality, filters) {
     const matching = doctor.practices.map(p => {
       const clinic = byId.get(p.clinic);
       const trip = estimateTrip(you, clinic);
-      const inWindow = window && nextSlot(p.schedule, now, window);
-      const slot = inWindow || nextSlot(p.schedule, now);
+      const inWindow = window && nextSlot(p, now, window);
+      const slot = inWindow || nextSlot(p, now);
       const match = (!window || !!inWindow) && FEES[filters.fee](p.fee);
       const open = !!slot && (!!window || slot.offset === 0);   // free today, or in the chosen time
       return { clinic, fee: p.fee, slot, trip, match, open };
@@ -103,19 +103,85 @@ function shrinkCard() {
 // Where a marker's box is on the map, from the point it marks. Tips are left out.
 function markerBox(key, marker, point) {
   const node = marker.getElement();
-  const box = (left, top, width, height) => ({ l: point.x + left, t: point.y + top, r: point.x + left + width, b: point.y + top + height });
-  if (key.startsWith('cluster-')) return box(-node.offsetWidth / 2, -23, node.offsetWidth, 46);
+  const { classList } = node;
+  const scale = classList.contains('grown') ? 1 : classList.contains('hovered') ? 1.14 : classList.contains('selected') ? 1.08 : 1;   // as in styles.css
+  const box = (left, top, width, height) => ({ l: point.x + left * scale, t: point.y + top * scale, r: point.x + (left + width) * scale, b: point.y + (top + height) * scale });
+  if (key.startsWith('cluster-')) return { l: point.x - node.offsetWidth / 2, t: point.y - 23, r: point.x + node.offsetWidth / 2, b: point.y + 23 };
   if (node.classList.contains('grown')) return box(node.grown.x - 18, node.grown.y - 59 - node.grown.growth, node.grown.width, 50 + node.grown.growth);
-  if (!node.classList.contains('open')) return box(-14, -40, 34, 33);
+  if (!node.classList.contains('open')) return box(-14, -40, 34, 40);
   const [width, top, height] = isPhone() ? [node.pillWidth, -36, 28] : [node.cardWidth, -59, 50];
   return box(node.classList.contains('flip') ? 19 - width : -18, top, width, height);
 }
 
-// The shortest line between the middles of two boxes' sides.
-function edgeToEdge(a, b) {
-  const sides = ({ l, t, r, b }) => [[l, (t + b) / 2], [r, (t + b) / 2], [(l + r) / 2, t], [(l + r) / 2, b]];
-  const apart = ([p, q]) => Math.hypot(p[0] - q[0], p[1] - q[1]);
-  return sides(a).flatMap(p => sides(b).map(q => [p, q])).sort((x, y) => apart(x) - apart(y))[0];
+// The ways a line can join two cards, best first, each as a list of points. One rounded corner at most,
+// or a small step where nothing else fits. An empty list: the cards touch.
+// "room": the shortest arm beside a rounded corner; close together the arms may be shorter.
+function linkWays(one, two, room = 26) {
+  const midX = box => (box.l + box.r) / 2;
+  const midY = box => (box.t + box.b) / 2;
+  const [up, low] = midY(one) <= midY(two) ? [one, two] : [two, one];
+  const right = midX(low) >= midX(up);
+  const side = right ? up.r : up.l;
+  const near = right ? low.l : low.r;      // the side of the lower card that faces the upper one
+  const beyond = (x, from) => right ? x - from : from - x;
+  const spread = (from, to) => [0.5, 0.25, 0.75].map(share => from + (to - from) * share);
+  const ways = [];
+  // Out of the side of the upper card, then down into the top of the lower one.
+  if (low.t - midY(up) >= room) {
+    for (const x of [...spread(low.l, low.r), side + (right ? room : -room)]) {
+      if (beyond(x, side) >= room && x > low.l + 8 && x < low.r - 8) ways.push([[side, midY(up)], [x, midY(up)], [x, low.t]]);
+    }
+  }
+  // Down from the upper card, then into the side of the lower one.
+  if (midY(low) - up.b >= room) {
+    for (const x of spread(up.l, up.r)) {
+      if (beyond(near, x) >= room) ways.push([[x, up.b], [x, midY(low)], [near, midY(low)]]);
+    }
+  }
+  // Above each other, or side by side: straight across the part they share.
+  const [left, end] = [Math.max(up.l, low.l), Math.min(up.r, low.r)];
+  const [top, foot] = [Math.max(up.t, low.t), Math.min(up.b, low.b)];
+  if (end > left && low.t > up.b) {
+    const x = end - left < 16 ? (left + end) / 2 : Math.min(Math.max(midX(low), left + 8), end - 8);
+    ways.push([[x, up.b], [x, low.t]]);
+  }
+  if (foot - top >= 6 && end < left) ways.push([[side, (top + foot) / 2], [near, (top + foot) / 2]]);
+  if (!ways.length && room > 14) return linkWays(one, two, 14);
+  if (!ways.length && left - end >= 24) {
+    for (const x of spread(side, near)) ways.push([[side, midY(up)], [x, midY(up)], [x, midY(low)], [near, midY(low)]]);
+  }
+  return ways;
+}
+
+// How many of these boxes a line runs through, counting a little space around each.
+function crossings(points, boxes) {
+  return boxes.filter(box => points.slice(1).some(([x, y], i) => {
+    const [fromX, fromY] = points[i];
+    return Math.max(x, fromX) > box.l - 4 && Math.min(x, fromX) < box.r + 4
+      && Math.max(y, fromY) > box.t - 4 && Math.min(y, fromY) < box.b + 4;
+  })).length;
+}
+
+// The first way that runs through the fewest other markers.
+function linkBetween(one, two, others) {
+  const ways = linkWays(one, two).map(points => ({ points, hits: crossings(points, others) }));
+  return ways.sort((a, b) => a.hits - b.hits)[0]?.points ?? [];
+}
+
+// Draws a line through these points, with its corners rounded.
+function roundedPath(points, radius = 16) {
+  const text = ([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+  const apart = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const towards = (p, q, d) => {
+    const share = d / (apart(p, q) || 1);
+    return [p[0] + (q[0] - p[0]) * share, p[1] + (q[1] - p[1]) * share];
+  };
+  return points.map((point, i) => {
+    if (!i) return `M${text(point)}`;
+    if (i === points.length - 1) return `L${text(point)}`;
+    const r = Math.min(radius, apart(points[i - 1], point) / 2, apart(point, points[i + 1]) / 2);
+    return `L${text(towards(point, points[i - 1], r))}Q${text(point)} ${text(towards(point, points[i + 1], r))}`;
+  }).join('');
 }
 
 // How much doctors are recommended, on list cards and the mobile doctor card.
@@ -161,6 +227,7 @@ function cardFor(doctor, onSelect, onTick) {
   const block = element('div', 'place-block');
   const when = element('div');         // the next free time, beside the booking button
 
+  let current = 0;
   function showPlace(index) {
     const place = doctor.places[index];
     const slot = place.slot;
@@ -170,8 +237,18 @@ function cardFor(doctor, onSelect, onTick) {
       feeLine(place.fee)
     );
     when.className = place.open ? 'next today' : 'next';
-    when.replaceChildren(...(slot ? [element('small', '', 'Next available '), `${longDay(slot)}, ${slot.time}`] : ['No slots this week']));
+    when.replaceChildren(...(slot ? [element('small', '', 'Next available '), `${longDay(slot)}, ${slot.time.replace(' ', '\u00a0')}`] : ['No slots this week']));
     [...tabs.children].forEach((tab, i) => tab.setAttribute('aria-selected', String(i === index)));
+    if (index === current) return;
+    // The underline slides over from the last tab, and the details fade in.
+    const [from, to] = [tabs.children[current], tabs.children[index]];
+    current = index;
+    if (!calm.matches && to.offsetWidth) {
+      to.animate([{ transform: `translateX(${from.offsetLeft - to.offsetLeft}px) scaleX(${from.offsetWidth / to.offsetWidth})` }, { transform: 'none' }],
+        { pseudoElement: '::after', duration: 200, easing: EASE_OUT });
+    }
+    fadeIn(block);
+    fadeIn(when);
   }
 
   if (several) {
@@ -212,6 +289,14 @@ function cardFor(doctor, onSelect, onTick) {
     if (event.key === 'Enter' && event.target === card) tapped();
   });
   return card;
+}
+
+// A new list: the first four cards fade up, one just after the other.
+function bringInCards() {
+  [0, 30, 65, 105].forEach((delay, i) => {
+    const start = calm.matches ? { opacity: 0 } : { opacity: 0, transform: 'translateY(6px)' };
+    $('list').children[i]?.animate([start, {}], { duration: 180, delay, easing: EASE_OUT, fill: 'backwards' });
+  });
 }
 
 // Room to leave around markers so the sheet and buttons do not cover them.
@@ -504,19 +589,20 @@ async function start() {
     const ids = new Set(active?.places.map(p => p.clinic.id));
     const spotlight = !!active && !ticked.size && !!(pointed || chosen);
     const boxes = [];
+    const others = [];       // everything the line should go around
     for (const [key, marker] of onScreen) {
       const mine = ids.has(key) || [...marker.ids ?? []].some(id => ids.has(id));
       marker.getElement().classList.toggle('faded', spotlight && !mine);
-      if (mine) boxes.push(markerBox(key, marker, map.project(marker.getLngLat())));
+      if (active) (mine ? boxes : others).push(markerBox(key, marker, map.project(marker.getLngLat())));
     }
     let path = '';
+    const mine = [...boxes];
     let at = boxes.sort((a, b) => a.t - b.t).shift();
     while (boxes.length) {      // always on to the nearest card
-      const next = boxes.map(box => ({ box, line: edgeToEdge(at, box) }))
-        .sort((a, b) => Math.hypot(a.line[0][0] - a.line[1][0], a.line[0][1] - a.line[1][1]) - Math.hypot(b.line[0][0] - b.line[1][0], b.line[0][1] - b.line[1][1]))[0];
-      path += next.line.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('');
-      at = next.box;
-      boxes.splice(boxes.indexOf(at), 1);
+      const gap = box => Math.hypot(Math.max(0, box.l - at.r, at.l - box.r), Math.max(0, box.t - at.b, at.t - box.b));
+      const next = boxes.sort((a, b) => gap(a) - gap(b)).shift();
+      path += roundedPath(linkBetween(at, next, [...others, ...mine.filter(box => box !== at && box !== next)]));
+      at = next;
     }
     if (path !== linked) links.firstElementChild.setAttribute('d', path);
     linked = path;
@@ -690,6 +776,7 @@ async function start() {
     }
     // Ticks survive a filter change for doctors who are still listed.
     for (const id of ticked) if (!results.some(d => d.id === id)) ticked.delete(id);
+    const before = [...$('list').children].map(card => card.dataset.id).join();
     $('list').replaceChildren(...results.map(d => {
       const card = cardFor(d, clinic => selectFromCard(d, clinic), on => tickDoctor(d, on));
       card.querySelector('.tick').checked = ticked.has(d.id);
@@ -710,6 +797,7 @@ async function start() {
       if (isPhone()) setSheet('half');
     }
     $('list').scrollTop = 0;
+    if (before !== results.map(d => d.id).join()) bringInCards();
     writeHeading();
     highlight();
     fitNearby();
@@ -717,15 +805,28 @@ async function start() {
 
   // The circle the ETA or distance filter reaches, with its label at the top.
   const reachLabel = new maplibregl.Marker({ element: element('div', 'reach-label') });
+  let stopReach = () => {};
+  let drawnReach = null;
   function drawReach() {
     reachLabel.remove();
-    const points = reach ? circlePoints(you, reach.radius) : [];
-    map.getSource('reach').setData(reach
-      ? { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [points] } }
-      : { type: 'FeatureCollection', features: [] });
-    if (!reach) return;
+    stopReach();
+    const key = reach && `${reach.label} ${you.lat} ${you.lng}`;
+    const isNew = key !== drawnReach;
+    drawnReach = key;
+    if (!reach) return map.getSource('reach').setData({ type: 'FeatureCollection', features: [] });
+    const { radius } = reach;
+    const points = circlePoints(you, radius);
+    const draw = share => map.getSource('reach').setData({
+      type: 'Feature',
+      properties: { colour: `rgba(67, 78, 162, ${share})` },
+      geometry: { type: 'Polygon', coordinates: [share < 1 ? circlePoints(you, radius * (0.85 + 0.15 * share)) : points] }
+    });
+    // A new circle grows outwards from the person; the label follows once it is there.
+    if (isNew) stopReach = tween(280, EASE_OUT, draw);
+    else draw(1);
     reachLabel.getElement().textContent = reach.label;
     reachLabel.setLngLat(points[0]).addTo(map);
+    if (isNew) reachLabel.getElement().animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: calm.matches ? 0 : 280, fill: 'backwards' });
   }
 
   // Frame the chosen location and the nearby clinics, or the whole circle when there is one.
@@ -753,8 +854,8 @@ async function start() {
 
   map.once('style.load', () => {
     map.addSource('reach', { type: 'geojson', data: pointsOf([]) });
-    map.addLayer({ id: 'reach-area', type: 'fill', source: 'reach', paint: { 'fill-color': '#434ea2', 'fill-opacity': 0.1 } });
-    map.addLayer({ id: 'reach-edge', type: 'line', source: 'reach', paint: { 'line-color': '#434ea2', 'line-width': 1 } });
+    map.addLayer({ id: 'reach-area', type: 'fill', source: 'reach', paint: { 'fill-color': ['get', 'colour'], 'fill-opacity': 0.1 } });
+    map.addLayer({ id: 'reach-edge', type: 'line', source: 'reach', paint: { 'line-color': ['get', 'colour'], 'line-width': 1 } });
     for (const name of SOURCES) {
       map.addSource(name, { type: 'geojson', cluster: true, clusterRadius: 64, clusterMaxZoom: CARD_ZOOM - 1, clusterProperties: { today: ['+', ['get', 'today']] }, data: pointsOf([]) });
       // An invisible layer, so that MapLibre loads the source.

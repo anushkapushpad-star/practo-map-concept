@@ -2,6 +2,7 @@
 // It does the job of the hover card on the web, and holds the buttons for that doctor.
 function createDoctorSheet({ onClinic, onRoute, onClose }) {
   const sheet = $('doctor-sheet');
+  let shown = null;
 
   function button(className, text, onClick) {
     const node = element('button', className, text);
@@ -15,20 +16,32 @@ function createDoctorSheet({ onClinic, onRoute, onClose }) {
     const { clinic, slot, trip, fee } = place;
 
     // Pulling the handle down, tapping it, or the × brings the list back.
-    const handle = button('handle', '', onClose);
+    let pulled = 0;
+    const handle = button('handle', '', () => { if (pulled < 5) onClose(); });     // a pull is dealt with below
     handle.setAttribute('aria-label', 'Back to the doctor list');
     let startY = null;
+    let startedAt = 0;
     handle.addEventListener('pointerdown', event => {
       startY = event.clientY;
+      pulled = 0;
+      startedAt = performance.now();
       handle.setPointerCapture(event.pointerId);
     });
     handle.addEventListener('pointermove', event => {
-      if (startY !== null) sheet.style.translate = `0 ${Math.max(0, event.clientY - startY) / appScale()}px`;
+      if (startY === null) return;
+      pulled = Math.max(0, event.clientY - startY) / appScale();
+      sheet.classList.add('dragging');
+      sheet.style.translate = `0 ${pulled}px`;
     });
     for (const type of ['pointerup', 'pointercancel']) {
       handle.addEventListener(type, () => {
+        if (startY === null) return;
+        const speed = pulled / (performance.now() - startedAt);
         startY = null;
+        sheet.classList.remove('dragging');
         sheet.style.translate = '';
+        // Far or fast enough closes it from where it was let go; a short pull settles back.
+        if (type === 'pointerup' && pulled > 24 && (pulled > sheet.offsetHeight / 4 || speed > 0.4)) onClose();
       });
     }
 
@@ -74,7 +87,10 @@ function createDoctorSheet({ onClinic, onRoute, onClose }) {
       button('btn', 'Book Clinic Visit', () => showMessage('Booking is built in a later stage.', 3))
     );
     body.append(actions);
+    const switched = !sheet.hidden && shown?.doctor === doctor && shown.clinicId !== clinicId;
+    shown = { doctor, clinicId };
     sheet.replaceChildren(handle, body);
+    if (switched) for (const node of body.querySelectorAll('.time[aria-pressed="true"], .doctor-body > .clinic, .doctor-body > .muted, .doctor-body > .fee')) fadeIn(node);
     sheet.hidden = false;
   }
 
